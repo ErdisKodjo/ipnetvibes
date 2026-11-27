@@ -16,7 +16,7 @@ h1 {
   max-width: 260px;
   display: grid;
   gap: 8px;
-  background: #fff;
+  background: var(--couleur-surface);
   border-radius: 12px;
   padding: 16px;
   box-shadow: 0 4px 16px rgb(31 58 95 / 8%);
@@ -40,9 +40,11 @@ label {
 textarea, input, select {
   font: inherit;
   min-height: 44px;
-  border: 1px solid #c5ced8;
+  border: 1px solid var(--couleur-bordure);
   border-radius: 8px;
   padding: 8px 12px;
+  background: var(--couleur-surface);
+  color: var(--couleur-texte-surface);
 }
 
 .cartes {
@@ -53,7 +55,7 @@ textarea, input, select {
 }
 
 .cartes li {
-  background: #fff;
+  background: var(--couleur-surface);
   border-radius: 12px;
   padding: 16px;
   display: grid;
@@ -67,8 +69,8 @@ textarea, input, select {
 }
 
 .sondage button.choisi {
-  background: #F5A623;
-  color: #1F3A5F;
+  background: var(--couleur-orange);
+  color: var(--couleur-marine);
 }
 
 .cartes p {
@@ -86,15 +88,15 @@ button {
   border: 0;
   border-radius: 8px;
   padding: 0 12px;
-  background: #1F3A5F;
+  background: var(--couleur-marine);
   color: #fff;
   font: inherit;
   cursor: pointer;
 }
 
 .composer button, .cartes form button {
-  background: #F5A623;
-  color: #1F3A5F;
+  background: var(--couleur-orange);
+  color: var(--couleur-marine);
   font-weight: 700;
 }
 

@@ -12,3 +12,17 @@
   <label class="ligne"><input type="checkbox" formControlName="digest"> Résumé groupé</label>
   <app-bouton>Enregistrer</app-bouton>
 </form>
+<section class="apparence" aria-labelledby="titre-apparence">
+  <h2 id="titre-apparence">Apparence</h2>
+  <p>Le mode sombre adapte l'ensemble des écrans pour un confort de lecture le soir.</p>
+  <label class="ligne">
+    <input
+      type="checkbox"
+      [checked]="theme.sombre()"
+      (change)="theme.basculer()"
+      aria-describedby="aide-sombre"
+    >
+    Mode sombre
+  </label>
+  <p id="aide-sombre" class="aide">Le choix est mémorisé sur cet appareil et suit la préférence du système par défaut.</p>
+</section>

@@ -5,7 +5,8 @@
 .carte {
   width: min(420px, calc(100% - 32px));
   margin: 48px auto;
-  background: #fff;
+  background: var(--couleur-surface);
+  color: var(--couleur-texte-surface);
   border-radius: 12px;
   padding: 28px 24px;
   box-shadow: 0 8px 24px rgb(31 58 95 / 12%);

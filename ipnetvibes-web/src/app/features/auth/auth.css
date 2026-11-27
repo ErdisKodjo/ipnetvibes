@@ -1,7 +1,8 @@
 .carte {
   width: min(420px, calc(100% - 32px));
   margin: 48px auto;
-  background: #fff;
+  background: var(--couleur-surface);
+  color: var(--couleur-texte-surface);
   border-radius: 12px;
   padding: 28px 24px;
   box-shadow: 0 8px 24px rgb(31 58 95 / 12%);
@@ -9,7 +10,7 @@
 
 .marque {
   margin: 0;
-  color: #1F3A5F;
+  color: var(--couleur-marine);
   font-weight: 700;
   letter-spacing: 0.04em;
 }
@@ -33,18 +34,20 @@ label {
 
 input {
   min-height: 44px;
-  border: 1px solid #c5ced8;
+  border: 1px solid var(--couleur-bordure);
   border-radius: 8px;
   padding: 0 12px;
   font: inherit;
+  background: var(--couleur-surface);
+  color: var(--couleur-texte-surface);
 }
 
 button {
   min-height: 44px;
   border: 0;
   border-radius: 8px;
-  background: #F5A623;
-  color: #1F3A5F;
+  background: var(--couleur-orange);
+  color: var(--couleur-marine);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
@@ -56,12 +59,12 @@ button:disabled {
 }
 
 .erreur {
-  color: #9b1c1c;
+  color: var(--couleur-erreur);
   margin: 0;
 }
 
 .ok {
-  color: #1F3A5F;
+  color: var(--couleur-marine);
   margin: 0;
 }
 
@@ -74,5 +77,5 @@ button:disabled {
 }
 
 a {
-  color: #1F3A5F;
+  color: var(--couleur-marine);
 }

@@ -11,7 +11,7 @@ h1 {
 }
 
 .grille li {
-  background: #fff;
+  background: var(--couleur-surface);
   border-radius: 12px;
   padding: 16px;
   display: grid;
@@ -21,7 +21,7 @@ h1 {
 
 .grille strong {
   font-size: 2rem;
-  color: #1F3A5F;
+  color: var(--couleur-marine);
 }
 
 .erreur {

@@ -17,7 +17,7 @@ h1 {
 .cartes a, .cartes li {
   display: grid;
   gap: 4px;
-  background: #fff;
+  background: var(--couleur-surface);
   border-radius: 12px;
   padding: 16px;
   color: inherit;
@@ -34,7 +34,7 @@ button {
   border: 0;
   border-radius: 8px;
   padding: 0 12px;
-  background: #1F3A5F;
+  background: var(--couleur-marine);
   color: #fff;
   cursor: pointer;
 }
@@ -63,17 +63,19 @@ button {
 .composer input, .composer select {
   font: inherit;
   min-height: 44px;
-  border: 1px solid #c5ced8;
+  border: 1px solid var(--couleur-bordure);
   border-radius: 8px;
   padding: 8px 12px;
+  background: var(--couleur-surface);
+  color: var(--couleur-texte-surface);
 }
 
 .composer button {
-  background: #F5A623;
-  color: #1F3A5F;
+  background: var(--couleur-orange);
+  color: var(--couleur-marine);
   font-weight: 700;
 }
 
 a {
-  color: #1F3A5F;
+  color: var(--couleur-marine);
 }

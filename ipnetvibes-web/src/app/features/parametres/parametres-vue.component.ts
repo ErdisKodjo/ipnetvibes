@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { ThemeService } from '../../core/theme.service';
 import { BoutonComponent } from '../../shared/ui/bouton.component';
 
 @Component({
@@ -15,4 +16,6 @@ export class ParametresVueComponent {
   readonly message = input('');
   readonly erreur = input('');
   readonly enregistrer = output<void>();
+
+  readonly theme = inject(ThemeService);
 }

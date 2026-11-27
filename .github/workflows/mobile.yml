@@ -1,0 +1,31 @@
+# Runner CI pour le mobile (phase P4)
+name: ipnetvibes-mobile
+
+on:
+  push:
+    branches: [main]
+    paths: ['ipnetvibes-mobile/**']
+  pull_request:
+    branches: [main]
+    paths: ['ipnetvibes-mobile/**']
+
+jobs:
+  analyze:
+    name: Analyse statique Flutter
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ipnetvibes-mobile
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Dépendances
+        run: flutter pub get
+
+      - name: Analyse
+        run: flutter analyze

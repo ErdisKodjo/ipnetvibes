@@ -1,12 +1,38 @@
 :root {
-  color: #1a1a1a;
-  background: #f4f6f8;
+  --couleur-texte: #1a1a1a;
+  --couleur-fond: #f4f6f8;
+  --couleur-surface: #fff;
+  --couleur-marine: #1F3A5F;
+  --couleur-orange: #F5A623;
+  --couleur-texte-surface: #1a1a1a;
+  --couleur-texte-doux: #5a6472;
+  --couleur-erreur: #9b1c1c;
+  --couleur-bordure: #dde3ea;
+
+  color: var(--couleur-texte);
+  background: var(--couleur-fond);
   font-family: Inter, Roboto, "Segoe UI", sans-serif;
   font-size: 16px;
 }
 
+/* Mode sombre — option V1 du cahier des charges, activée dans Paramètres */
+[data-theme='sombre'] {
+  --couleur-texte: #e8ecf2;
+  --couleur-fond: #10151d;
+  --couleur-surface: #1a2230;
+  --couleur-marine: #22354f;
+  --couleur-orange: #F5A623;
+  --couleur-texte-surface: #e8ecf2;
+  --couleur-texte-doux: #a8b2c0;
+  --couleur-erreur: #ff9c9c;
+  --couleur-bordure: #2c3a4e;
+}
+
 body {
   margin: 0;
+  background: var(--couleur-fond);
+  color: var(--couleur-texte);
+  transition: background 0.2s ease, color 0.2s ease;
 }
 
 h1, p {

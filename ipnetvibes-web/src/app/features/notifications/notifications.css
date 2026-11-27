@@ -10,7 +10,7 @@ h1 {
 }
 
 .cartes li {
-  background: #fff;
+  background: var(--couleur-surface);
   border-radius: 12px;
   box-shadow: 0 4px 16px rgb(31 58 95 / 8%);
 }
@@ -19,14 +19,14 @@ h1 {
   width: 100%;
   text-align: left;
   background: transparent;
-  color: #1F3A5F;
+  color: var(--couleur-marine);
   display: grid;
   gap: 4px;
   padding: 16px;
 }
 
 .non-lue {
-  border-left: 4px solid #F5A623;
+  border-left: 4px solid var(--couleur-orange);
 }
 
 .formulaire {
@@ -52,8 +52,8 @@ button, .suite {
 }
 
 .formulaire button, .suite {
-  background: #F5A623;
-  color: #1F3A5F;
+  background: var(--couleur-orange);
+  color: var(--couleur-marine);
   font-weight: 700;
 }
 

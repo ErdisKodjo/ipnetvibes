@@ -30,9 +30,11 @@ label.ligne {
 input, textarea, select {
   font: inherit;
   min-height: 44px;
-  border: 1px solid #c5ced8;
+  border: 1px solid var(--couleur-bordure);
   border-radius: 8px;
   padding: 8px 12px;
+  background: var(--couleur-surface);
+  color: var(--couleur-texte-surface);
 }
 
 label.ligne input {
@@ -51,7 +53,7 @@ label.ligne input {
 }
 
 .cartes li {
-  background: #fff;
+  background: var(--couleur-surface);
   border-radius: 12px;
   padding: 16px;
   display: grid;
@@ -70,15 +72,15 @@ button {
   border: 0;
   border-radius: 8px;
   padding: 0 12px;
-  background: #1F3A5F;
+  background: var(--couleur-marine);
   color: #fff;
   font: inherit;
   cursor: pointer;
 }
 
 .formulaire button {
-  background: #F5A623;
-  color: #1F3A5F;
+  background: var(--couleur-orange);
+  color: var(--couleur-marine);
   font-weight: 700;
 }
 

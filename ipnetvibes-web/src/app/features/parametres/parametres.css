@@ -18,3 +18,26 @@ label.ligne {
 .erreur {
   color: #9b1c1c;
 }
+
+.apparence {
+  margin-top: 32px;
+  max-width: 420px;
+}
+
+.apparence h2 {
+  margin-bottom: 8px;
+}
+
+.aide {
+  margin: 0;
+  font-size: 14px;
+  color: #5a6472;
+}
+
+:host-context([data-theme='sombre']) .erreur {
+  color: #ff9c9c;
+}
+
+:host-context([data-theme='sombre']) .aide {
+  color: #a8b2c0;
+}

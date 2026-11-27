@@ -1,0 +1,33 @@
+# Racine du dépôt IPNETVIBES — artefacts de build et fichiers locaux
+
+# Java / Maven
+target/
+*.class
+*.jar
+!.mvn/wrapper/*.jar
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+npm-debug.log*
+
+# Environnement et secrets
+.env
+.env.local
+*.pem
+
+# Données locales de développement
+data/
+*.log
+
+# Éditeurs et système
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Fichiers temporaires (brouillons bureautiques)
+~$*
+.~lock.*
