@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../core/api_client.dart';
+import '../core/flux_temps_reel.dart';
 import '../core/modeles.dart';
 import 'accueil_onglet.dart';
 import 'academique_onglet.dart';
@@ -24,11 +27,38 @@ class _NavigationEcranState extends State<NavigationEcran> {
   int _onglet = 0;
   String? _moiId;
   Profil? _profil;
+  FluxTempsReel? _flux;
+  StreamSubscription<SignalNotification>? _abonnementNotifications;
+  int _nonLues = 0;
 
   @override
   void initState() {
     super.initState();
     _chargerProfil();
+    _demarrerFlux();
+  }
+
+  /// Ouvre les flux temps réel (messagerie + notifications, COM-004/005) et
+  /// tient le badge de l'onglet Notifications à jour.
+  void _demarrerFlux() {
+    final flux = FluxTempsReel(api: widget.api);
+    _flux = flux;
+    flux.demarrer();
+    _abonnementNotifications = flux.notifications.listen((signal) {
+      if (mounted) setState(() => _nonLues += 1);
+    });
+  }
+
+  @override
+  void dispose() {
+    _abonnementNotifications?.cancel();
+    _flux?.fermer();
+    super.dispose();
+  }
+
+  /// L'onglet Notifications est consulté : le badge repart de zéro.
+  void _consulterNotifications() {
+    if (_nonLues > 0) setState(() => _nonLues = 0);
   }
 
   Future<void> _chargerProfil() async {
@@ -70,21 +100,28 @@ class _NavigationEcranState extends State<NavigationEcran> {
         children: [
           AccueilOnglet(api: widget.api, moiId: _moiId),
           AcademiqueOnglet(api: widget.api),
-          MessagerieOnglet(api: widget.api),
-          NotificationsOnglet(api: widget.api),
+          MessagerieOnglet(api: widget.api, flux: _flux),
+          NotificationsOnglet(api: widget.api, flux: _flux, surNonLuesChange: _consulterNotifications),
           _ProfilOnglet(api: widget.api, profil: _profil, aDeconnecte: widget.aDeconnecte),
         ],
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _onglet,
-        onDestinationSelected: (index) => setState(() => _onglet = index),
+        onDestinationSelected: (index) {
+          setState(() => _onglet = index);
+          if (index == 3) _consulterNotifications();
+        },
         destinations: [
           const NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Accueil'),
           const NavigationDestination(icon: Icon(Icons.school_outlined), selectedIcon: Icon(Icons.school), label: 'Académique'),
           const NavigationDestination(icon: Icon(Icons.chat_outlined), selectedIcon: Icon(Icons.chat), label: 'Messagerie'),
-          const NavigationDestination(
-            icon: Icon(Icons.notifications_outlined),
-            selectedIcon: Icon(Icons.notifications),
+          NavigationDestination(
+            icon: Badge(
+              isLabelVisible: _nonLues > 0,
+              label: Text('$_nonLues'),
+              child: const Icon(Icons.notifications_outlined),
+            ),
+            selectedIcon: const Icon(Icons.notifications),
             label: 'Notifications',
           ),
           const NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'Profil'),

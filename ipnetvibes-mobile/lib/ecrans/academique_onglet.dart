@@ -1,3 +1,4 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/api_client.dart';
@@ -332,23 +333,35 @@ class _CarteDevoir extends StatelessWidget {
     );
   }
 
-  /// Le dépôt de fichier n'est pas encore câblé à un sélecteur de fichiers :
-  /// la plateforme cible (sprints 6–7) ajoutera `file_picker` avec le
-  /// mandat de dépôt multipart (`POST /devoirs/{id}/rendus`).
-  void _deposer(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Déposer un rendu'),
-        content: const Text(
-          'Le sélecteur de fichiers natif sera activé avec le paquet file_picker au sprint 6 '
-          '(dépôt multipart sur POST /devoirs/{id}/rendus). D\'ici là, déposez votre rendu depuis l\'application web.',
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Compris')),
-        ],
-      ),
-    );
+  /// Sélectionne un fichier natif (file_picker) et le dépose en multipart
+  /// sur `POST /devoirs/{id}/rendus` (ACA-002) ; le statut passe à RENDU.
+  Future<void> _deposer(BuildContext context) async {
+    try {
+      final fichiers = await FilePicker.pickFiles();
+      if (fichiers.isEmpty) return;
+      final fichier = fichiers.first;
+      final octets = await fichier.readAsBytes();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Dépôt en cours…'), duration: Duration(seconds: 1)),
+      );
+      await api.postFichier('devoirs/${devoir.id}/rendus', fichier.name, octets);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('« ${devoir.titre} » déposé — statut mis à jour.')),
+        );
+      }
+      surChange();
+    } on ApiException catch (erreur) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(erreur.message)));
+      }
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Dépôt impossible : vérifiez le fichier et le réseau.')),
+        );
+      }
+    }
   }
 }
 

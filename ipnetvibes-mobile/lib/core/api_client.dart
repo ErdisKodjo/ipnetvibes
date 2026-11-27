@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'cache_local.dart';
@@ -39,6 +40,19 @@ class ApiClient {
 
   bool get estConnecte => _session != null;
   String? get role => _session?.role;
+
+  /// URL de base de l'API, exposée pour les flux temps réel (SSE) qui
+  /// gèrent leur propre requête HTTP en streaming.
+  String get baseUrl => kApiBaseUrl;
+
+  /// Jeton d'accès courant (null si non connecté) — utilisé par les flux.
+  String? get jetonAcces => _session?.accessToken;
+
+  /// Force un rafraîchissement du jeton (utilisé par les flux SSE sur 401).
+  Future<void> rafraichir() async {
+    if (_session == null) return;
+    await _rafraichir();
+  }
 
   /// Identifiant public de l'utilisateur connecté, pour distinguer ses
   /// propres publications et messages de ceux des autres membres.
@@ -94,6 +108,31 @@ class ApiClient {
         final reponse = await _post(chemin, corps);
         return reponse;
       });
+
+  /// Envoi multipart (dépôt de devoir, pièce jointe de message, média de
+  /// publication) : `POST` avec `Content-Type: multipart/form-data`.
+  /// Le champ fichier s'appelle `fichier` côté API (voir contrôleurs).
+  Future<dynamic> postFichier(String chemin, String nomFichier, List<int> octets,
+      {String? typeMime, Map<String, String>? champs}) {
+    return _requete(() async {
+      final requete = http.MultipartRequest('POST', _uri(chemin))
+        ..headers['Authorization'] = 'Bearer ${_session?.accessToken}'
+        ..files.add(http.MultipartFile.fromBytes(
+          'fichier',
+          octets,
+          filename: nomFichier,
+          contentType: typeMime == null ? null : MediaType.parse(typeMime),
+        ));
+      champs?.forEach((cle, valeur) => requete.fields[cle] = valeur);
+      final reponse = await _http.send(requete);
+      final corps = await http.Response.fromStream(reponse);
+      if (corps.statusCode >= 400) {
+        throw ApiException(corps.statusCode, _message(corps));
+      }
+      if (corps.body.isEmpty) return null;
+      return jsonDecode(corps.body);
+    });
+  }
 
   // --- Internes ---
 

@@ -1,3 +1,4 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/api_client.dart';
@@ -95,42 +96,35 @@ class _AccueilOngletState extends State<AccueilOnglet> {
     await _charger();
   }
 
+  /// Publication rapide (SOC-002) : texte + visibilité + média optionnel.
+  /// Le média est envoyé en multipart après la création (`POST
+  /// /publications/{id}/medias`), conformément au contrôleur backend.
   Future<void> _publier() async {
     final controleur = TextEditingController();
-    final envoye = await showDialog<bool>(
+    final resultat = await showDialog<_ResultatPublication>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Nouvelle publication'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: controleur,
-              maxLines: 4,
-              autofocus: true,
-              decoration: const InputDecoration(hintText: 'Que se passe-t-il sur le campus ?'),
-            ),
-            const SizedBox(height: 12),
-            const Text('Visibilité', style: TextStyle(fontWeight: FontWeight.bold)),
-            const SizedBox(height: 4),
-            Wrap(
-              spacing: 8,
-              children: const [
-                Chip(label: Text('Établissement')),
-              ],
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Annuler')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Publier')),
-        ],
-      ),
+      builder: (context) => _DialoguePublication(controleur: controleur),
     );
-    if (envoye != true || controleur.text.trim().isEmpty) return;
+    if (resultat == null || resultat.texte.isEmpty) return;
     try {
-      // Visibilité par défaut : tout l'établissement (règle COM-006 du backlog).
-      await widget.api.post('publications', {'texte': controleur.text.trim(), 'visibilite': 'ETABLISSEMENT'});
+      final publication = await widget.api.post('publications', {
+        'texte': resultat.texte,
+        'visibilite': resultat.visibilite,
+      }) as Map<String, dynamic>;
+      if (resultat.octetsMedia != null) {
+        try {
+          await widget.api.postFichier(
+            'publications/${publication['publicId']}/medias',
+            resultat.nomMedia!,
+            resultat.octetsMedia!,
+            typeMime: resultat.typeMedia,
+          );
+        } catch (_) {
+          // La publication est créée ; un échec de média ne doit pas
+          // faire croire que tout a échoué.
+          if (mounted) _avertir('Publication créée, mais le média n\'a pas pu être joint.');
+        }
+      }
       await rafraichir();
     } catch (erreur) {
       if (mounted) _avertir(messageErreur(erreur));
@@ -473,6 +467,157 @@ class _VoletCommentairesState extends State<_VoletCommentaires> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Résultat du dialogue de publication : texte, visibilité, média optionnel.
+class _ResultatPublication {
+  final String texte;
+  final String visibilite; // ETABLISSEMENT, FILIERE, GROUPE, PRIVE
+  final List<int>? octetsMedia;
+  final String? nomMedia;
+  final String? typeMedia;
+
+  _ResultatPublication({
+    required this.texte,
+    required this.visibilite,
+    this.octetsMedia,
+    this.nomMedia,
+    this.typeMedia,
+  });
+}
+
+/// Dialogue de publication (SOC-002) : texte, visibilité, média optionnel
+/// sélectionné via le sélecteur natif (file_picker).
+class _DialoguePublication extends StatefulWidget {
+  const _DialoguePublication({required this.controleur});
+
+  final TextEditingController controleur;
+
+  @override
+  State<_DialoguePublication> createState() => _DialoguePublicationState();
+}
+
+class _DialoguePublicationState extends State<_DialoguePublication> {
+  String _visibilite = 'ETABLISSEMENT';
+  List<int>? _octetsMedia;
+  String? _nomMedia;
+  String? _typeMedia;
+
+  static const _libelles = {
+    'ETABLISSEMENT': 'Établissement',
+    'FILIERE': 'Filière',
+    'GROUPE': 'Groupe',
+    'PRIVE': 'Privé',
+  };
+
+  Future<void> _choisirMedia() async {
+    try {
+      final fichiers = await FilePicker.pickFiles();
+      if (fichiers.isEmpty) return;
+      final fichier = fichiers.first;
+      final octets = await fichier.readAsBytes();
+      setState(() {
+        _octetsMedia = octets;
+        _nomMedia = fichier.name;
+        _typeMedia = fichier.extension == null ? null : _mimePour(fichier.extension!);
+      });
+    } catch (_) {
+      // Sélecteur annulé ou fichier illisible : pas de média.
+    }
+  }
+
+  /// Types MIME courants pour les médias de publication.
+  String _mimePour(String extension) {
+    const mimes = {
+      'pdf': 'application/pdf',
+      'png': 'image/png',
+      'jpg': 'image/jpeg',
+      'jpeg': 'image/jpeg',
+      'gif': 'image/gif',
+      'webp': 'image/webp',
+      'mp4': 'video/mp4',
+      'webm': 'video/webm',
+    };
+    return mimes[extension.toLowerCase()] ?? 'application/octet-stream';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Nouvelle publication'),
+      content: SizedBox(
+        width: 360,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TextField(
+              controller: widget.controleur,
+              maxLines: 4,
+              autofocus: true,
+              decoration: const InputDecoration(hintText: 'Que se passe-t-il sur le campus ?'),
+            ),
+            const SizedBox(height: 12),
+            const Text('Visibilité', style: TextStyle(fontWeight: FontWeight.bold)),
+            const SizedBox(height: 4),
+            Wrap(
+              spacing: 6,
+              children: [
+                for (final entree in _libelles.entries)
+                  ChoiceChip(
+                    label: Text(entree.value),
+                    selected: _visibilite == entree.key,
+                    onSelected: (_) => setState(() => _visibilite = entree.key),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            if (_nomMedia != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Row(
+                  children: [
+                    const Icon(Icons.attach_file, size: 16),
+                    const SizedBox(width: 4),
+                    Expanded(child: Text(_nomMedia!, overflow: TextOverflow.ellipsis)),
+                    IconButton(
+                      tooltip: 'Retirer le média',
+                      icon: const Icon(Icons.close, size: 16),
+                      onPressed: () => setState(() {
+                        _octetsMedia = null;
+                        _nomMedia = null;
+                        _typeMedia = null;
+                      }),
+                    ),
+                  ],
+                ),
+              ),
+            OutlinedButton.icon(
+              icon: const Icon(Icons.image_outlined),
+              label: Text(_nomMedia == null ? 'Joindre un média' : 'Changer le média'),
+              onPressed: _choisirMedia,
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Annuler')),
+        FilledButton(
+          onPressed: () => Navigator.pop(
+            context,
+            _ResultatPublication(
+              texte: widget.controleur.text.trim(),
+              visibilite: _visibilite,
+              octetsMedia: _octetsMedia,
+              nomMedia: _nomMedia,
+              typeMedia: _typeMedia,
+            ),
+          ),
+          child: const Text('Publier'),
+        ),
+      ],
     );
   }
 }

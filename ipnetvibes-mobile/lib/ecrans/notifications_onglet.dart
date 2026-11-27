@@ -1,14 +1,18 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart' hide Notification;
 
 import '../core/api_client.dart';
+import '../core/flux_temps_reel.dart';
 import '../core/modeles.dart';
 
 /// Onglet Notifications : liste paginée des notifications in-app (COM-005),
-/// marquage « lu » à l'appui et indicateur de non-lues sur l'onglet.
+/// marquage « lu » à l'appui, rafraîchissement temps réel via le flux SSE.
 class NotificationsOnglet extends StatefulWidget {
-  const NotificationsOnglet({super.key, required this.api, this.surNonLuesChange});
+  const NotificationsOnglet({super.key, required this.api, this.flux, this.surNonLuesChange});
 
   final ApiClient api;
+  final FluxTempsReel? flux;
   final VoidCallback? surNonLuesChange;
 
   @override
@@ -18,6 +22,7 @@ class NotificationsOnglet extends StatefulWidget {
 class _NotificationsOngletState extends State<NotificationsOnglet> {
   final List<Notification> _notifications = [];
   final ScrollController _defilement = ScrollController();
+  StreamSubscription<SignalNotification>? _abonnement;
   bool _chargement = false;
   String _erreur = '';
   int _page = 0;
@@ -28,10 +33,16 @@ class _NotificationsOngletState extends State<NotificationsOnglet> {
     super.initState();
     _charger();
     _defilement.addListener(_defileListener);
+    // Temps réel (COM-005) : chaque notification poussée rafraîchit la liste.
+    final flux = widget.flux;
+    if (flux != null) {
+      _abonnement = flux.notifications.listen((_) => rafraichir());
+    }
   }
 
   @override
   void dispose() {
+    _abonnement?.cancel();
     _defilement.removeListener(_defileListener);
     _defilement.dispose();
     super.dispose();
