@@ -61,9 +61,46 @@ jobs:
 
       - name: Audit accessibilité (axe + Lighthouse)
         run: |
-          npx ng serve --port 4200 &
+          npx ng serve --host 127.0.0.1 --port 4200 &
           npx wait-on http://127.0.0.1:4200/connexion --timeout 120000
           npm run audit || true
+
+  web-e2e:
+    name: Web — parcours Cypress Must
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ipnetvibes-web
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: ipnetvibes-web/package-lock.json
+
+      - name: Dépendances
+        run: npm ci
+
+      - name: Serveur Angular + Cypress
+        uses: cypress-io/github-action@v6
+        with:
+          working-directory: ipnetvibes-web
+          install: false
+          start: npx ng serve --host 127.0.0.1 --port 4200
+          wait-on: http://127.0.0.1:4200/connexion
+          wait-on-timeout: 180
+          browser: chrome
+
+      - name: Captures d'échec Cypress
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cypress-screenshots
+          path: ipnetvibes-web/cypress/screenshots
+          if-no-files-found: ignore
 
   docker:
     name: Image Docker backend

@@ -11,6 +11,8 @@ node_modules/
 dist/
 .angular/
 npm-debug.log*
+ipnetvibes-web/cypress/screenshots/
+ipnetvibes-web/cypress/videos/
 
 # Environnement et secrets
 .env

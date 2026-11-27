@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/api_client.dart';
 import '../core/flux_temps_reel.dart';
 import '../core/modeles.dart';
+import '../core/service_push.dart';
 import 'accueil_onglet.dart';
 import 'academique_onglet.dart';
 import 'messagerie_onglet.dart';
@@ -14,10 +15,11 @@ import 'notifications_onglet.dart';
 /// conformément au plan de la phase P4 (Accueil, Académique,
 /// Messagerie, Notifications, Profil).
 class NavigationEcran extends StatefulWidget {
-  const NavigationEcran({super.key, required this.api, required this.aDeconnecte});
+  const NavigationEcran({super.key, required this.api, required this.aDeconnecte, this.push});
 
   final ApiClient api;
   final VoidCallback aDeconnecte;
+  final ServicePush? push;
 
   @override
   State<NavigationEcran> createState() => _NavigationEcranState();
@@ -29,6 +31,7 @@ class _NavigationEcranState extends State<NavigationEcran> {
   Profil? _profil;
   FluxTempsReel? _flux;
   StreamSubscription<SignalNotification>? _abonnementNotifications;
+  StreamSubscription<int>? _abonnementPush;
   int _nonLues = 0;
 
   @override
@@ -36,6 +39,11 @@ class _NavigationEcranState extends State<NavigationEcran> {
     super.initState();
     _chargerProfil();
     _demarrerFlux();
+    _abonnementPush = widget.push?.ouvertures.listen((index) {
+      if (!mounted) return;
+      setState(() => _onglet = index);
+      if (index == 3) _consulterNotifications();
+    });
   }
 
   /// Ouvre les flux temps réel (messagerie + notifications, COM-004/005) et
@@ -51,6 +59,7 @@ class _NavigationEcranState extends State<NavigationEcran> {
 
   @override
   void dispose() {
+    _abonnementPush?.cancel();
     _abonnementNotifications?.cancel();
     _flux?.fermer();
     super.dispose();
@@ -89,6 +98,7 @@ class _NavigationEcranState extends State<NavigationEcran> {
             tooltip: 'Déconnexion',
             icon: const Icon(Icons.logout),
             onPressed: () async {
+              await widget.push?.arreter(widget.api);
               await widget.api.deconnecter();
               widget.aDeconnecte();
             },
@@ -102,7 +112,12 @@ class _NavigationEcranState extends State<NavigationEcran> {
           AcademiqueOnglet(api: widget.api),
           MessagerieOnglet(api: widget.api, flux: _flux),
           NotificationsOnglet(api: widget.api, flux: _flux, surNonLuesChange: _consulterNotifications),
-          _ProfilOnglet(api: widget.api, profil: _profil, aDeconnecte: widget.aDeconnecte),
+          _ProfilOnglet(
+            api: widget.api,
+            profil: _profil,
+            push: widget.push,
+            aDeconnecte: widget.aDeconnecte,
+          ),
         ],
       ),
       bottomNavigationBar: NavigationBar(
@@ -133,11 +148,12 @@ class _NavigationEcranState extends State<NavigationEcran> {
 
 /// Onglet Profil : identité de la session (`GET /moi`) et déconnexion.
 class _ProfilOnglet extends StatelessWidget {
-  const _ProfilOnglet({required this.api, required this.profil, required this.aDeconnecte});
+  const _ProfilOnglet({required this.api, required this.profil, required this.aDeconnecte, this.push});
 
   final ApiClient api;
   final Profil? profil;
   final VoidCallback aDeconnecte;
+  final ServicePush? push;
 
   static const _libellesRole = {
     'ETUDIANT': 'Étudiant·e',
@@ -177,8 +193,8 @@ class _ProfilOnglet extends StatelessWidget {
         ),
         const SizedBox(height: 24),
         const Text(
-          'La modification du profil détaillé et les préférences de notification '
-          'se font depuis l\'application web.',
+          'Les notifications push sont enregistrées sur cet appareil après connexion. '
+          'Le détail du profil se gère aussi depuis l\'application web.',
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 24),
@@ -186,6 +202,7 @@ class _ProfilOnglet extends StatelessWidget {
           icon: const Icon(Icons.logout),
           label: const Text('Se déconnecter'),
           onPressed: () async {
+            await push?.arreter(api);
             await api.deconnecter();
             aDeconnecte();
           },

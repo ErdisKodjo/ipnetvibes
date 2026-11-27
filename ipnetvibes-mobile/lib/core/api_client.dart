@@ -109,6 +109,19 @@ class ApiClient {
         return reponse;
       });
 
+  Future<dynamic> delete(String chemin, Map<String, dynamic> corps) => _requete(() async {
+        final reponse = await _http.delete(
+          _uri(chemin),
+          headers: _entetes(),
+          body: jsonEncode(corps),
+        );
+        if (reponse.statusCode >= 400) {
+          throw ApiException(reponse.statusCode, _message(reponse));
+        }
+        if (reponse.body.isEmpty) return null;
+        return jsonDecode(reponse.body);
+      });
+
   /// Envoi multipart (dépôt de devoir, pièce jointe de message, média de
   /// publication) : `POST` avec `Content-Type: multipart/form-data`.
   /// Le champ fichier s'appelle `fichier` côté API (voir contrôleurs).

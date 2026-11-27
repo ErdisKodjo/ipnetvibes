@@ -20,3 +20,5 @@ ipnet:
     rate-limit: 1000
   stockage:
     repertoire: ${java.io.tmpdir}/ipnetvibes-test
+  fcm:
+    credentials:

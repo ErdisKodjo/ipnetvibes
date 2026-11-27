@@ -1,0 +1,27 @@
+# Profil production : activer avec SPRING_PROFILES_ACTIVE=prod
+# Toutes les valeurs sensibles viennent des variables d'environnement (pas de défauts faibles).
+
+spring:
+  datasource:
+    url: ${IPNET_DB_URL}
+    username: ${IPNET_DB_USER}
+    password: ${IPNET_DB_PASSWORD}
+
+ipnet:
+  jwt:
+    secret: ${IPNET_JWT_SECRET}
+  admin:
+    email: ${IPNET_ADMIN_EMAIL}
+    password: ${IPNET_ADMIN_PASSWORD}
+  redis:
+    hote: ${IPNET_REDIS_HOTE}
+    port: ${IPNET_REDIS_PORT:6379}
+  minio:
+    endpoint: ${IPNET_MINIO_ENDPOINT}
+    access-key: ${IPNET_MINIO_ACCESS}
+    secret-key: ${IPNET_MINIO_SECRET}
+    bucket: ${IPNET_MINIO_BUCKET:ipnetvibes}
+  stockage:
+    cle-chiffrement: ${IPNET_CHIFFREMENT_CLE}
+  fcm:
+    credentials: ${IPNET_FCM_CREDENTIALS:}

@@ -1,6 +1,8 @@
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core/api_client.dart';
+import 'core/service_push.dart';
 import 'ecrans/connexion_ecran.dart';
 import 'ecrans/navigation_ecran.dart';
 
@@ -8,7 +10,9 @@ import 'ecrans/navigation_ecran.dart';
 ///
 /// Navigation basse à cinq onglets (Accueil, Académique, Messagerie,
 /// Notifications, Profil) une fois connecté ; écran de connexion sinon.
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  FirebaseMessaging.onBackgroundMessage(gestionnairePushArrierePlan);
   runApp(const IpnetvibesApp());
 }
 
@@ -53,6 +57,7 @@ class _Portail extends StatefulWidget {
 
 class _PortailState extends State<_Portail> {
   final ApiClient _api = ApiClient();
+  final ServicePush _push = ServicePush();
   bool? _connecte;
 
   @override
@@ -61,11 +66,30 @@ class _PortailState extends State<_Portail> {
     _verifierSession();
   }
 
+  @override
+  void dispose() {
+    _push.dispose();
+    super.dispose();
+  }
+
   Future<void> _verifierSession() async {
     final connecte = await _api.aUneSession();
+    if (connecte) {
+      await _push.demarrer(_api);
+    }
     if (mounted) {
       setState(() => _connecte = connecte);
     }
+  }
+
+  Future<void> _apresConnexion() async {
+    await _push.demarrer(_api);
+    if (mounted) setState(() => _connecte = true);
+  }
+
+  Future<void> _apresDeconnexion() async {
+    await _push.arreter(_api);
+    if (mounted) setState(() => _connecte = false);
   }
 
   @override
@@ -74,11 +98,19 @@ class _PortailState extends State<_Portail> {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     if (_connecte!) {
-      return NavigationEcran(api: _api, aDeconnecte: () => setState(() => _connecte = false));
+      return NavigationEcran(
+        api: _api,
+        push: _push,
+        aDeconnecte: () {
+          _apresDeconnexion();
+        },
+      );
     }
     return ConnexionEcran(
       api: _api,
-      aConnecte: () => setState(() => _connecte = true),
+      aConnecte: () {
+        _apresConnexion();
+      },
     );
   }
 }

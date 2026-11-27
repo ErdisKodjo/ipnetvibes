@@ -4,5 +4,5 @@ import java.util.UUID;
 
 public interface ExpediteurPush {
 
-    void envoyer(UUID destinataireId, String titre, String corps);
+    void envoyer(UUID destinataireId, String type, String titre, String corps);
 }

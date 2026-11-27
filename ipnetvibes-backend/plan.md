@@ -109,6 +109,13 @@ Objectif : le risque de charge R01 est couvert par le cœur académique.
 - [x] V15 Badges : catalogue de badges, attribution aux étudiants par enseignants/administrateurs
 - [x] Statistiques et tableau de bord administrateur (comptes, cours, filières, publications, signalements)
 
+### Phase 8 — Push mobile (FCM)
+
+- [x] Enregistrement / retrait d'appareils (`POST` / `DELETE /api/v1/appareils`)
+- [x] Activation automatique du canal `push` à l'enregistrement
+- [x] Adaptateur FCM (compte de service via `IPNET_FCM_CREDENTIALS`) avec repli journal en développement
+- [x] Charge utile `type` / `titre` / `corps` pour ouverture deep-link côté mobile
+
 ## Ordre des dépendances
 
 ```text

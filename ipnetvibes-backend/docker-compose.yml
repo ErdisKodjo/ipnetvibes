@@ -42,17 +42,21 @@ services:
       minio:
         condition: service_started
     environment:
-      IPNET_DB_URL: jdbc:postgresql://postgres:5432/ipnetvibes
-      IPNET_DB_USER: ipnet
-      IPNET_DB_PASSWORD: ipnet
-      IPNET_REDIS_HOTE: redis
-      IPNET_REDIS_PORT: 6379
-      IPNET_MINIO_ENDPOINT: http://minio:9000
-      IPNET_MINIO_ACCESS: ipnet
-      IPNET_MINIO_SECRET: ipnetminio
-      IPNET_MINIO_BUCKET: ipnetvibes
-      IPNET_JWT_SECRET: change-me-in-production-32-characters
-      IPNET_CHIFFREMENT_CLE: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-}
+      IPNET_DB_URL: ${IPNET_DB_URL:-jdbc:postgresql://postgres:5432/ipnetvibes}
+      IPNET_DB_USER: ${IPNET_DB_USER:-ipnet}
+      IPNET_DB_PASSWORD: ${IPNET_DB_PASSWORD:-ipnet}
+      IPNET_REDIS_HOTE: ${IPNET_REDIS_HOTE:-redis}
+      IPNET_REDIS_PORT: ${IPNET_REDIS_PORT:-6379}
+      IPNET_MINIO_ENDPOINT: ${IPNET_MINIO_ENDPOINT:-http://minio:9000}
+      IPNET_MINIO_ACCESS: ${IPNET_MINIO_ACCESS:-ipnet}
+      IPNET_MINIO_SECRET: ${IPNET_MINIO_SECRET:-ipnetminio}
+      IPNET_MINIO_BUCKET: ${IPNET_MINIO_BUCKET:-ipnetvibes}
+      IPNET_JWT_SECRET: ${IPNET_JWT_SECRET:-change-me-in-production-32-characters}
+      IPNET_ADMIN_EMAIL: ${IPNET_ADMIN_EMAIL:-admin@ipnet.local}
+      IPNET_ADMIN_PASSWORD: ${IPNET_ADMIN_PASSWORD:-Admin1234}
+      IPNET_CHIFFREMENT_CLE: ${IPNET_CHIFFREMENT_CLE:-MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=}
+      IPNET_FCM_CREDENTIALS: ${IPNET_FCM_CREDENTIALS:-}
     ports:
       - "8080:8080"
 

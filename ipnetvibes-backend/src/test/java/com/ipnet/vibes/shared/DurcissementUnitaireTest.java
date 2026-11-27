@@ -87,6 +87,7 @@ class DurcissementUnitaireTest {
                 new IpnetProperties.Admin("admin@ipnet.local", "Admin1234", "Admin", "IPNET"),
                 new IpnetProperties.Stockage(repertoire.toString(), ""),
                 new IpnetProperties.Redis("", 6379),
-                new IpnetProperties.Minio("", "ipnet", "ipnetminio", "ipnetvibes"));
+                new IpnetProperties.Minio("", "ipnet", "ipnetminio", "ipnetvibes"),
+                new IpnetProperties.Fcm(""));
     }
 }

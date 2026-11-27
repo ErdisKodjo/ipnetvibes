@@ -68,7 +68,7 @@ public class NotificationServiceImpl implements NotificationService {
             courrier.envoyer(destinataire.getEmail(), titre, corps);
         }
         if (canalPush) {
-            push.envoyer(destinataireId, titre, corps);
+            push.envoyer(destinataireId, type, titre, corps);
         }
     }
 

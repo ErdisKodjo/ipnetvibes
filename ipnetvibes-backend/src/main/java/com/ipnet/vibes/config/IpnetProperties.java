@@ -3,7 +3,13 @@ package com.ipnet.vibes.config;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 @ConfigurationProperties(prefix = "ipnet")
-public record IpnetProperties(Jwt jwt, Security security, Admin admin, Stockage stockage, Redis redis, Minio minio) {
+public record IpnetProperties(Jwt jwt, Security security, Admin admin, Stockage stockage, Redis redis, Minio minio, Fcm fcm) {
+
+    public IpnetProperties {
+        if (fcm == null) {
+            fcm = new Fcm("");
+        }
+    }
 
     public record Jwt(String secret, int accessMinutes, int refreshDays) {
     }
@@ -21,5 +27,9 @@ public record IpnetProperties(Jwt jwt, Security security, Admin admin, Stockage 
     }
 
     public record Minio(String endpoint, String accessKey, String secretKey, String bucket) {
+    }
+
+    /** Chemin du compte de service Firebase ; vide = journal console (développement). */
+    public record Fcm(String credentials) {
     }
 }

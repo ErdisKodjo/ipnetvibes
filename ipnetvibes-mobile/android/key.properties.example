@@ -1,0 +1,4 @@
+storePassword=changer-moi
+keyPassword=changer-moi
+keyAlias=ipnetvibes
+storeFile=../keystore/ipnetvibes-upload.jks

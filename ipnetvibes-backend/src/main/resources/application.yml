@@ -57,6 +57,8 @@ ipnet:
     access-key: ${IPNET_MINIO_ACCESS:ipnet}
     secret-key: ${IPNET_MINIO_SECRET:ipnetminio}
     bucket: ${IPNET_MINIO_BUCKET:ipnetvibes}
+  fcm:
+    credentials: ${IPNET_FCM_CREDENTIALS:}
 
 springdoc:
   swagger-ui:

@@ -1,9 +1,0 @@
-stateDiagram-v2
-  [*] --> ARendre
-  ARendre --> Rendu : depot avant echeance
-  ARendre --> EnRetard : depot apres echeance autorise
-  ARendre --> Clos : echeance, retard refuse
-  Rendu --> Corrige : note publiee
-  EnRetard --> Corrige : note publiee
-  Corrige --> [*]
-  Clos --> [*]

@@ -62,6 +62,13 @@ docker compose up -d --build
 
 `admin@ipnet.local` / `Admin1234` — à remplacer en production par les variables `IPNET_ADMIN_EMAIL` et `IPNET_ADMIN_PASSWORD`. Le secret JWT de développement doit être remplacé par `IPNET_JWT_SECRET` (≥ 32 caractères) hors de la machine locale.
 
+### Déploiement (profil `prod`)
+
+1. Copier `ipnetvibes-backend/.env.example` → `.env` et renseigner des secrets forts.
+2. Démarrer avec `SPRING_PROFILES_ACTIVE=prod` (le garde `SecuriteProduction` refuse JWT/admin/Redis/MinIO de développement).
+3. Compose : `docker compose --env-file .env up -d --build` depuis `ipnetvibes-backend/`.
+4. Vérifier `/actuator/health`, puis remplacer le compte admin initial et activer FCM (`IPNET_FCM_CREDENTIALS`) si le mobile est en beta.
+
 ## Variables d'environnement
 
 | Variable | Rôle | Défaut |
@@ -74,6 +81,7 @@ docker compose up -d --build
 | `IPNET_MINIO_ENDPOINT` / `IPNET_MINIO_ACCESS` / `IPNET_MINIO_SECRET` / `IPNET_MINIO_BUCKET` | stockage S3/MinIO | vide (disque local) |
 | `IPNET_STOCKAGE` | répertoire de stockage disque | `./data/fichiers` |
 | `IPNET_CHIFFREMENT_CLE` | clé AES-256 (Base64) des devoirs | vide |
+| `IPNET_FCM_CREDENTIALS` | chemin du JSON compte de service Firebase (push) | vide (journal console) |
 
 ## Architecture
 
@@ -104,6 +112,7 @@ Les diagrammes complets sont dans `IPNETVIBES_diagrammes/` (sources Mermaid modi
 5. **Administration & modération** : import CSV avec rapport, cycle de vie des comptes, signalements, commandes journalisées, annonces ciblées, audit.
 6. **Durcissement** : Redis (révocation, cache), MinIO + URL signées + chiffrement, rate limit, Testcontainers, image Docker.
 7. **Extensions V6–V15** : établissement, absences & appel, liens parents (lecture seule), sondages, groupes de travail, forum, stories 24 h, clubs, bibliothèque par filière, badges, tableau de bord statistiques.
+8. **Push mobile** : enregistrement d'appareils FCM (`/appareils`), adaptateur Firebase (ou journal en dev) via `IPNET_FCM_CREDENTIALS`.
 
 ## Intégration continue
 
