@@ -1,0 +1,25 @@
+package com.ipnet.vibes.config;
+
+import org.springframework.boot.context.properties.ConfigurationProperties;
+
+@ConfigurationProperties(prefix = "ipnet")
+public record IpnetProperties(Jwt jwt, Security security, Admin admin, Stockage stockage, Redis redis, Minio minio) {
+
+    public record Jwt(String secret, int accessMinutes, int refreshDays) {
+    }
+
+    public record Security(int bcryptCost, int lockAttempts, int lockMinutes, int rateLimit) {
+    }
+
+    public record Admin(String email, String password, String nom, String prenom) {
+    }
+
+    public record Stockage(String repertoire, String cleChiffrement) {
+    }
+
+    public record Redis(String hote, int port) {
+    }
+
+    public record Minio(String endpoint, String accessKey, String secretKey, String bucket) {
+    }
+}

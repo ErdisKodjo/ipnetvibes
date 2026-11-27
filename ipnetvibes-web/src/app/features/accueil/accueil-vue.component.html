@@ -1,0 +1,55 @@
+@if (profil(); as compte) {
+  <h1>Bonjour {{ compte.prenom }} {{ compte.nom }}</h1>
+  <p>{{ compte.email }} · {{ compte.role }}</p>
+} @else if (erreur()) {
+  <p class="erreur" role="alert">{{ erreur() }}</p>
+} @else {
+  <p>Chargement du profil…</p>
+}
+@if (message()) {
+  <p role="status">{{ message() }}</p>
+}
+<h2>Badges</h2>
+@if (miens().length === 0) {
+  <p>Aucun badge obtenu.</p>
+}
+<ul>
+  @for (badge of miens(); track badge.publicId) {
+    <li>
+      <strong>{{ badge.nom }}</strong>
+      <p>{{ badge.description }}</p>
+    </li>
+  }
+</ul>
+@if (attribution()) {
+  <form [formGroup]="creation()" (ngSubmit)="creer.emit()" class="composer">
+    <label>Nom <input formControlName="nom"></label>
+    <label>Description <input formControlName="description"></label>
+    <app-bouton>Créer le badge</app-bouton>
+  </form>
+  <form [formGroup]="remise()" (ngSubmit)="attribuer.emit()" class="composer">
+    <label>
+      Badge
+      <select formControlName="badgeId">
+        @for (badge of catalogue(); track badge.publicId) {
+          <option [value]="badge.publicId">{{ badge.nom }}</option>
+        }
+      </select>
+    </label>
+    <label>E-mail de l'étudiant <input type="email" formControlName="email"></label>
+    <app-bouton>Décerner</app-bouton>
+  </form>
+}
+<h2>Annonces</h2>
+@if (annonces().length === 0) {
+  <p>Aucune annonce.</p>
+}
+<ul>
+  @for (annonce of annonces(); track annonce.publicId) {
+    <li [class.prioritaire]="annonce.prioritaire">
+      <strong>{{ annonce.titre }}</strong>
+      <p>{{ annonce.message }}</p>
+      <span>{{ annonce.creeLe | dateCampus:'dd/MM/yyyy HH:mm' }}</span>
+    </li>
+  }
+</ul>

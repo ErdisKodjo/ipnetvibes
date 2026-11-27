@@ -1,0 +1,14 @@
+<h1>Paramètres</h1>
+<p>Ces choix s'appliquent aux notifications du compte.</p>
+@if (message()) {
+  <p role="status">{{ message() }}</p>
+}
+@if (erreur()) {
+  <p class="erreur" role="alert">{{ erreur() }}</p>
+}
+<form [formGroup]="preferences()" (ngSubmit)="enregistrer.emit()" class="formulaire">
+  <label class="ligne"><input type="checkbox" formControlName="email"> Recevoir par e-mail</label>
+  <label class="ligne"><input type="checkbox" formControlName="push"> Notifications push</label>
+  <label class="ligne"><input type="checkbox" formControlName="digest"> Résumé groupé</label>
+  <app-bouton>Enregistrer</app-bouton>
+</form>

@@ -1,0 +1,22 @@
+<h1>Profil</h1>
+@if (message()) {
+  <p role="status">{{ message() }}</p>
+}
+@if (erreur()) {
+  <p class="erreur" role="alert">{{ erreur() }}</p>
+}
+@if (profil(); as compte) {
+  <p>{{ compte.email }} · {{ compte.role }}</p>
+}
+<form [formGroup]="form()" (ngSubmit)="enregistrer.emit()">
+  <label>Nom <input formControlName="nom"></label>
+  <label>Prénom <input formControlName="prenom"></label>
+  <app-bouton>Enregistrer</app-bouton>
+</form>
+<app-bouton type="button" variante="orange" (click)="exporter.emit()">Télécharger mes données</app-bouton>
+<h2>Confidentialité</h2>
+<p>Le retrait suspend le compte, remplace le nom et l'e-mail, puis ferme la session.</p>
+<form [formGroup]="retrait()" (ngSubmit)="retirer.emit()">
+  <label>Mot de passe <input type="password" formControlName="motDePasse" autocomplete="current-password"></label>
+  <app-bouton>Retirer mon compte</app-bouton>
+</form>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 200" width="820" height="200" role="img" aria-label="IPNETVIBES">
+  <title>IPNETVIBES</title>
+  <g transform="translate(28 28)">
+    <g fill="none" stroke="#1F3A5F" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 72 L78 34 L138 72 L78 96 Z"/>
+      <path d="M78 65 L18 72"/>
+      <path d="M78 65 L78 34"/>
+      <path d="M78 65 L138 72"/>
+      <path d="M78 65 L78 96"/>
+      <path d="M50 90 V116 C50 132 106 132 106 116 V90"/>
+    </g>
+    <circle cx="18" cy="72" r="5" fill="#1F3A5F"/>
+    <circle cx="78" cy="34" r="5" fill="#1F3A5F"/>
+    <circle cx="138" cy="72" r="5" fill="#1F3A5F"/>
+    <circle cx="78" cy="96" r="4.2" fill="#1F3A5F"/>
+    <circle cx="78" cy="65" r="9" fill="#F5A623"/>
+    <path d="M138 72 C162 74 166 96 158 114" fill="none" stroke="#F5A623" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M158 114 L150 142 L166 142 Z" fill="#1F3A5F"/>
+  </g>
+  <text x="250" y="118" fill="#1F3A5F" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="46" font-weight="650" letter-spacing="2.4">IPNETVIBES</text>
+</svg>

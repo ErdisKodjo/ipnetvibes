@@ -1,0 +1,49 @@
+<p><a routerLink="/cours">Retour aux cours</a></p>
+@if (quiz(); as detail) {
+  <h1>{{ detail.titre }}</h1>
+  <p>{{ detail.tentativesMax }} tentative(s) · temps restant {{ temps() }}</p>
+  @if (score()) {
+    <p role="status">Résultat : {{ score() }}</p>
+  }
+  <ol class="cartes">
+    @for (question of detail.questions; track question.position; let index = $index) {
+      <li>
+        <strong>{{ question.enonce }}</strong>
+        <span>/ {{ question.bareme }}</span>
+        @if (question.type === 'QCM') {
+          @for (option of question.propositions.choix ?? []; track option; let i = $index) {
+            <label>
+              <input type="radio" [name]="'q' + index" [checked]="choix()[index] === i" (change)="choisir.emit({ index, valeur: i })">
+              {{ option }}
+            </label>
+          }
+        }
+        @if (question.type === 'TROUS' || question.type === 'COURTE') {
+          <input [value]="textes()[index]" (input)="ecrire.emit({ index, evenement: $event })">
+        }
+        @if (question.type === 'ASSOCIATION') {
+          @for (gauche of question.propositions.gauches ?? []; track gauche) {
+            <label>
+              {{ gauche }}
+              <select (change)="associer.emit({ index, gauche, evenement: $event })">
+                <option value="">Choisir</option>
+                @for (droite of question.propositions.droites ?? []; track droite) {
+                  <option [value]="droite">{{ droite }}</option>
+                }
+              </select>
+            </label>
+          }
+        }
+      </li>
+    }
+  </ol>
+  @if (etudiant() && !score()) {
+    <app-bouton type="button" (click)="soumettre.emit()">Rendre</app-bouton>
+  }
+  @if (!etudiant()) {
+    <p>Seul un étudiant peut rendre ce quiz.</p>
+  }
+}
+@if (erreur()) {
+  <p class="erreur" role="alert">{{ erreur() }}</p>
+}

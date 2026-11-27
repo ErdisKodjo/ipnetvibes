@@ -1,0 +1,48 @@
+<h1>Bibliothèque</h1>
+@if (message()) {
+  <p role="status">{{ message() }}</p>
+}
+@if (erreur()) {
+  <p class="erreur" role="alert">{{ erreur() }}</p>
+}
+@if (depot() && filieres().length > 0) {
+  <label>
+    Filière
+    <select [value]="filiereId()" (change)="choisirFiliere.emit($any($event.target).value)">
+      @for (filiere of filieres(); track filiere.publicId) {
+        <option [value]="filiere.publicId">{{ filiere.nom }}</option>
+      }
+    </select>
+  </label>
+}
+@if (parent() && enfants().length > 0) {
+  <label>
+    Étudiant
+    <select (change)="choisirEnfant.emit($any($event.target).value)">
+      @for (enfant of enfants(); track enfant.publicId) {
+        <option [value]="enfant.publicId">{{ enfant.prenom }} {{ enfant.nom }}</option>
+      }
+    </select>
+  </label>
+}
+@if (parent() && enfants().length === 0 && !erreur()) {
+  <p>Aucun étudiant n'est lié à ce compte.</p>
+}
+@if (depot()) {
+  <form [formGroup]="form()" (ngSubmit)="deposer.emit()" class="composer">
+    <label>Titre <input formControlName="titre"></label>
+    <label>Fichier <input type="file" (change)="choisirFichier.emit($event)"></label>
+    <app-bouton>Déposer</app-bouton>
+  </form>
+}
+@if (documents().length === 0 && filiereId()) {
+  <p>Aucun document.</p>
+}
+<ul class="cartes">
+  @for (document of documents(); track document.publicId) {
+    <li>
+      <strong>{{ document.titre }}</strong>
+      <app-bouton type="button" (click)="telecharger.emit(document)">{{ document.nomFichier }}</app-bouton>
+    </li>
+  }
+</ul>

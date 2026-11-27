@@ -1,0 +1,29 @@
+h1 {
+  margin-top: 0;
+}
+
+.grille {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.grille li {
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px;
+  display: grid;
+  gap: 4px;
+  box-shadow: 0 4px 16px rgb(31 58 95 / 8%);
+}
+
+.grille strong {
+  font-size: 2rem;
+  color: #1F3A5F;
+}
+
+.erreur {
+  color: #9b1c1c;
+}

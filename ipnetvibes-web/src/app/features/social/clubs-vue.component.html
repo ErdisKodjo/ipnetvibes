@@ -1,0 +1,48 @@
+<h1>Clubs</h1>
+@if (message()) {
+  <p role="status">{{ message() }}</p>
+}
+@if (erreur()) {
+  <p class="erreur" role="alert">{{ erreur() }}</p>
+}
+<form [formGroup]="creation()" (ngSubmit)="creer.emit()" class="composer">
+  <label>Nom <input formControlName="nom"></label>
+  <label class="ligne"><input type="checkbox" formControlName="prive"> Club privé</label>
+  <app-bouton>Créer le club</app-bouton>
+</form>
+@if (clubs().length === 0) {
+  <p>Aucun club visible.</p>
+}
+<ul class="cartes">
+  @for (club of clubs(); track club.publicId) {
+    <li>
+      <strong>{{ club.nom }}</strong>
+      <span>{{ club.prive ? 'Privé' : 'Ouvert' }} · {{ club.membres }} membre(s)</span>
+      <app-bouton type="button" (click)="ouvrir.emit(club)">Mur</app-bouton>
+      @if (!club.prive && !club.membre) {
+        <app-bouton type="button" (click)="adherer.emit(club)">Rejoindre</app-bouton>
+      }
+      @if (club.membre) {
+        <app-bouton type="button" (click)="quitter.emit(club)">Quitter</app-bouton>
+      }
+      @if (ouvert() === club.publicId) {
+        @for (publication of publicationsDe(club.publicId); track publication.publicId) {
+          <p>{{ publication.prenom }} {{ publication.nom }} · {{ publication.texte }} · {{ publication.creeLe | dateCampus:'dd/MM/yyyy HH:mm' }}</p>
+        }
+        @if (club.membre) {
+          <form [formGroup]="messageClub()" (ngSubmit)="publier.emit(club)" class="composer">
+            <input formControlName="texte" placeholder="Message au club">
+            <app-bouton>Publier</app-bouton>
+          </form>
+        }
+        @if (club.prive && club.membre) {
+          <label>
+            Inviter
+            <input type="email" #mail>
+            <app-bouton type="button" (click)="inviter.emit({ club, email: mail.value }); mail.value = ''">Inviter</app-bouton>
+          </label>
+        }
+      }
+    </li>
+  }
+</ul>

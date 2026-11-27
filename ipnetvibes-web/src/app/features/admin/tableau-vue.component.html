@@ -1,0 +1,20 @@
+<h1>Tableau de bord</h1>
+@if (!administrateur()) {
+  <p>Ce tableau est réservé à l'administrateur.</p>
+} @else if (erreur()) {
+  <p class="erreur" role="alert">{{ erreur() }}</p>
+}
+@if (chiffres(); as vue) {
+  <ul class="grille">
+    <li><strong>{{ vue.comptes }}</strong><span>Comptes</span></li>
+    <li><strong>{{ vue.comptesActifs }}</strong><span>Comptes actifs</span></li>
+    <li><strong>{{ vue.comptesSuspendus }}</strong><span>Comptes suspendus</span></li>
+    <li><strong>{{ vue.filieres }}</strong><span>Filières</span></li>
+    <li><strong>{{ vue.cours }}</strong><span>Cours</span></li>
+    <li><strong>{{ vue.publications }}</strong><span>Publications</span></li>
+    <li><strong>{{ vue.signalementsOuverts }}</strong><span>Signalements ouverts</span></li>
+    <li><strong>{{ vue.evenementsPublies }}</strong><span>Événements publiés</span></li>
+    <li><strong>{{ vue.conversations }}</strong><span>Conversations</span></li>
+    <li><strong>{{ vue.annonces }}</strong><span>Annonces</span></li>
+  </ul>
+}

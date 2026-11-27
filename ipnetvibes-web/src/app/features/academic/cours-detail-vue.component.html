@@ -1,0 +1,209 @@
+<p><a routerLink="/cours">Retour aux cours</a></p>
+@if (cours(); as detail) {
+  <h1>{{ detail.nom }}</h1>
+  <p>{{ detail.code }} · {{ detail.annee }}</p>
+
+  <h2>Chapitres</h2>
+  @if (detail.chapitres.length === 0) {
+    <p>Aucun chapitre.</p>
+  }
+  @if (enseignant()) {
+    <label>Titre de la prochaine ressource <input [value]="ressourceTitre()" (input)="titreRessource.emit($event)"></label>
+  }
+  @for (chapitre of detail.chapitres; track chapitre.publicId) {
+    <section>
+      <h3>{{ chapitre.ordre }}. {{ chapitre.titre }}</h3>
+      <ul>
+        @for (ressource of chapitre.ressources; track ressource.publicId) {
+          <li>
+            <app-bouton type="button" (click)="telecharger.emit(ressource)">{{ ressource.titre }}</app-bouton>
+            <span>{{ ressource.nomFichier }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+    @if (enseignant()) {
+      <label>
+        Fichier pour « {{ chapitre.titre }} »
+        <input type="file" (change)="ajouterRessource.emit({ chapitreId: chapitre.publicId, evenement: $event })">
+      </label>
+    }
+  }
+  @if (enseignant()) {
+    <form [formGroup]="chapitreForm()" (ngSubmit)="ajouterChapitre.emit()" class="composer">
+      <label>Chapitre <input formControlName="titre"></label>
+      <label>Ordre <input type="number" formControlName="ordre" min="1"></label>
+      <app-bouton>Ajouter le chapitre</app-bouton>
+    </form>
+  }
+
+  <h2>Devoirs</h2>
+  @if (devoirs().length === 0) {
+    <p>Aucun devoir.</p>
+  }
+  <ul class="cartes">
+    @for (devoir of devoirs(); track devoir.publicId) {
+      <li>
+        <strong>{{ devoir.titre }}</strong>
+        <p class="consigne">{{ devoir.consigne }}</p>
+        <span>Limite {{ devoir.dateLimite | dateCampus:'dd/MM/yyyy HH:mm' }} · {{ devoir.statut }} · /{{ devoir.bareme }}</span>
+        @if (etudiant() && devoir.statut !== 'CORRIGE') {
+          <label>
+            Déposer
+            <input type="file" (change)="deposer.emit({ devoir, evenement: $event })">
+          </label>
+        }
+      </li>
+    }
+  </ul>
+
+  <h2>Quiz</h2>
+  @if (quizs().length === 0) {
+    <p>Aucun quiz.</p>
+  }
+  <ul class="cartes">
+    @for (quiz of quizs(); track quiz.publicId) {
+      <li>
+        <a [routerLink]="['/quiz', quiz.publicId]">{{ quiz.titre }}</a>
+        <span>{{ quiz.dureeMin }} min · {{ quiz.tentativesMax }} tentative(s)</span>
+      </li>
+    }
+  </ul>
+  @if (enseignant()) {
+    <form [formGroup]="quizForm()" (ngSubmit)="creerQuiz.emit()" class="composer">
+      <label>Titre <input formControlName="titre"></label>
+      <label>Tentatives <input type="number" formControlName="tentativesMax" min="1"></label>
+      <label>Durée (min) <input type="number" formControlName="dureeMin" min="1"></label>
+      <label>
+        Type
+        <select formControlName="type">
+          <option value="QCM">QCM</option>
+          <option value="TROUS">Texte à trous</option>
+          <option value="COURTE">Réponse courte</option>
+          <option value="ASSOCIATION">Association</option>
+        </select>
+      </label>
+      <label>Énoncé <input formControlName="enonce"></label>
+      @if (typeQuiz() === 'QCM') {
+        <label>Choix séparés par | <input formControlName="choix"></label>
+        <label>Bonne réponse (à partir de 1) <input type="number" formControlName="bonne" min="1"></label>
+      }
+      @if (typeQuiz() === 'TROUS' || typeQuiz() === 'COURTE') {
+        <label>Réponse attendue <input formControlName="attendue"></label>
+      }
+      @if (typeQuiz() === 'ASSOCIATION') {
+        <label>Gauche 1 <input formControlName="gauche1"></label>
+        <label>Droite 1 <input formControlName="droite1"></label>
+        <label>Gauche 2 <input formControlName="gauche2"></label>
+        <label>Droite 2 <input formControlName="droite2"></label>
+      }
+      <app-bouton>Créer le quiz</app-bouton>
+    </form>
+  }
+
+  @if (enseignant()) {
+    <form [formGroup]="devoirForm()" (ngSubmit)="creerDevoir.emit()" class="composer">
+      <label>Devoir <input formControlName="titre"></label>
+      <label>Consigne <textarea formControlName="consigne" rows="2"></textarea></label>
+      <label>Date limite <input type="datetime-local" formControlName="dateLimite"></label>
+      <label>Barème <input type="number" formControlName="bareme" min="1"></label>
+      <label class="ligne"><input type="checkbox" formControlName="autoriseRetard"> Retard autorisé</label>
+      <app-bouton>Créer le devoir</app-bouton>
+    </form>
+    <form [formGroup]="personneForm()" (ngSubmit)="inscrire.emit()" class="composer">
+      <label>Inscrire un étudiant <input type="email" formControlName="email"></label>
+      <app-bouton>Inscrire</app-bouton>
+    </form>
+    <form [formGroup]="noteForm()" (ngSubmit)="publierNote.emit()" class="composer">
+      <label>E-mail de l'étudiant <input type="email" formControlName="email"></label>
+      <label>Note <input type="number" formControlName="valeur"></label>
+      <label>Barème <input type="number" formControlName="bareme" min="1"></label>
+      <label>Appréciation <input formControlName="appreciation"></label>
+      <app-bouton>Publier la note</app-bouton>
+    </form>
+  }
+
+  <h2>Groupes de travail</h2>
+  @if (groupes().length === 0) {
+    <p>Aucun groupe.</p>
+  }
+  <ul class="cartes">
+    @for (groupe of groupes(); track groupe.publicId) {
+      <li>
+        <strong>{{ groupe.nom }}</strong>
+        @if (groupe.membres.length === 0) {
+          <span>Aucun membre.</span>
+        }
+        @for (membre of groupe.membres; track membre.publicId) {
+          <span>{{ membre.prenom }} {{ membre.nom }}</span>
+        }
+        @if (enseignant() || membre(groupe)) {
+          <label>
+            Ajouter un étudiant
+            <input type="email" #mail>
+            <app-bouton type="button" (click)="ajouterMembre.emit({ groupe, email: mail.value }); mail.value = ''">Ajouter</app-bouton>
+          </label>
+        }
+        @if (membre(groupe)) {
+          <app-bouton type="button" (click)="quitter.emit(groupe)">Quitter le groupe</app-bouton>
+        }
+      </li>
+    }
+  </ul>
+  @if (etudiant() || enseignant()) {
+    <form [formGroup]="groupeForm()" (ngSubmit)="creerGroupe.emit()" class="composer">
+      <label>Nouveau groupe <input formControlName="nom"></label>
+      <app-bouton>Créer le groupe</app-bouton>
+    </form>
+  }
+
+  <h2>Forum</h2>
+  @if (questions().length === 0) {
+    <p>Aucune question.</p>
+  }
+  <ul class="cartes">
+    @for (question of questions(); track question.publicId) {
+      <li>
+        <strong>{{ question.titre }}</strong>
+        <span>{{ question.prenom }} {{ question.nom }} · {{ question.creeLe | dateCampus:'dd/MM/yyyy HH:mm' }} · {{ question.reponses }} réponse(s)</span>
+        <p>{{ question.texte }}</p>
+        <app-bouton type="button" (click)="ouvrirQuestion.emit(question)">Réponses</app-bouton>
+        @if (questionOuverte() === question.publicId) {
+          @for (reponse of reponsesDe(question.publicId); track reponse.publicId) {
+            <p>{{ reponse.prenom }} {{ reponse.nom }} · {{ reponse.texte }}</p>
+          }
+          @if (etudiant() || enseignant()) {
+            <form [formGroup]="reponseForm()" (ngSubmit)="repondre.emit(question)" class="composer">
+              <input formControlName="texte" placeholder="Votre réponse">
+              <app-bouton>Répondre</app-bouton>
+            </form>
+          }
+        }
+      </li>
+    }
+  </ul>
+  @if (etudiant() || enseignant()) {
+    <form [formGroup]="questionForm()" (ngSubmit)="poserQuestion.emit()" class="composer">
+      <label>Question <input formControlName="titre"></label>
+      <label>Message <textarea formControlName="texte" rows="3"></textarea></label>
+      <app-bouton>Poser la question</app-bouton>
+    </form>
+  }
+
+  <h2>Notes</h2>
+  <p>Moyenne publiée : {{ moyenne() === null ? '—' : moyenne() }}</p>
+  @if (notes().length === 0) {
+    <p>Aucune note visible.</p>
+  }
+  <ul>
+    @for (note of notes(); track note.publicId) {
+      <li>{{ note.valeur }}/{{ note.bareme }} @if (note.appreciation) { · {{ note.appreciation }} }</li>
+    }
+  </ul>
+}
+@if (message()) {
+  <p role="status">{{ message() }}</p>
+}
+@if (erreur()) {
+  <p class="erreur" role="alert">{{ erreur() }}</p>
+}

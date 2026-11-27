@@ -1,0 +1,33 @@
+<h1>Événements</h1>
+<form [formGroup]="form()" (ngSubmit)="creer.emit()" class="composer">
+  <label>Titre <input formControlName="titre"></label>
+  <label>Description <textarea formControlName="description" rows="2"></textarea></label>
+  <label>Lieu <input formControlName="lieu"></label>
+  <label>Début <input type="datetime-local" formControlName="debut"></label>
+  <label>Fin <input type="datetime-local" formControlName="fin"></label>
+  <label>Places <input type="number" formControlName="capacite" min="1"></label>
+  <app-bouton>Créer le brouillon</app-bouton>
+</form>
+@if (erreur()) {
+  <p class="erreur" role="alert">{{ erreur() }}</p>
+}
+@if (liste().length === 0) {
+  <p>Aucun événement publié.</p>
+}
+<ul class="cartes">
+  @for (evenement of liste(); track evenement.publicId) {
+    <li>
+      <strong>{{ evenement.titre }}</strong>
+      <span>{{ evenement.lieu }} · {{ evenement.debut | dateCampus:'dd/MM/yyyy HH:mm' }} · {{ evenement.statut }} · {{ evenement.capacite }} places</span>
+      <div class="actions">
+        @if (evenement.statut === 'BROUILLON') {
+          <app-bouton type="button" (click)="publier.emit(evenement)">Publier</app-bouton>
+        }
+        @if (evenement.statut === 'PUBLIE') {
+          <app-bouton type="button" (click)="inscrire.emit(evenement)">S'inscrire</app-bouton>
+          <app-bouton type="button" (click)="cloturer.emit(evenement)">Clôturer</app-bouton>
+        }
+      </div>
+    </li>
+  }
+</ul>

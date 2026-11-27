@@ -1,0 +1,93 @@
+h1 {
+  margin-top: 0;
+}
+
+.composer {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+label {
+  display: grid;
+  gap: 4px;
+}
+
+textarea, input {
+  font: inherit;
+  min-height: 44px;
+  border: 1px solid #c5ced8;
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(180px, 240px) 1fr;
+  gap: 16px;
+}
+
+.cartes, .fil {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+
+.cartes button, .fil button {
+  width: 100%;
+  text-align: left;
+  background: #fff;
+  color: #1F3A5F;
+  border: 1px solid #d5dde6;
+}
+
+button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 8px;
+  padding: 0 12px;
+  background: #1F3A5F;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.composer button {
+  background: #F5A623;
+  color: #1F3A5F;
+  font-weight: 700;
+}
+
+button.courante {
+  border-color: #F5A623;
+  font-weight: 700;
+}
+
+.fil li {
+  background: #fff;
+  border-radius: 12px;
+  padding: 12px;
+  display: grid;
+  gap: 4px;
+}
+
+.fil li.moi {
+  background: #e8eef6;
+}
+
+.fil p {
+  margin: 0;
+}
+
+.erreur {
+  color: #9b1c1c;
+}
+
+@media (max-width: 720px) {
+  .split {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,79 @@
+FinanceApp (boot)
+├── src
+│   ├── main
+│   │   ├── java
+│   │   │   └── genie
+│   │   │       ├── FinanceAppApplication.java          ✅ Point de départ
+│   │   │       ├── config                              ⚙️ Configuration générale
+│   │   │       │   ├── SecurityConfig.java
+│   │   │       │   ├── WebConfig.java
+│   │   │       │   └── OpenApiConfig.java              (Swagger/API Docs)
+│   │   │       ├── entity                              📦 Modèles / Entités JPA
+│   │   │       │   ├── Agence.java
+│   │   │       │   ├── Categorie.java
+│   │   │       │   ├── Client.java
+│   │   │       │   ├── Location.java
+│   │   │       │   ├── Voiture.java
+│   │   │       │   ├── Utilisateur.java               (à ajouter)
+│   │   │       │   └── Role.java                       (à ajouter)
+│   │   │       ├── repository                         🗄️ Couche d'accès aux données
+│   │   │       │   ├── ClientRepository.java
+│   │   │       │   ├── AgenceRepository.java
+│   │   │       │   ├── VoitureRepository.java
+│   │   │       │   ├── LocationRepository.java
+│   │   │       │   ├── CategorieRepository.java
+│   │   │       │   └── UtilisateurRepository.java
+│   │   │       ├── service                            🧠 Logique métier
+│   │   │       │   ├── interfaces                      (contrats)
+│   │   │       │   │   ├── ClientService.java
+│   │   │       │   │   ├── VoitureService.java
+│   │   │       │   │   ├── LocationService.java
+│   │   │       │   │   └── ...
+│   │   │       │   ├── impl                            (implémentations)
+│   │   │       │   │   ├── ClientServiceImpl.java
+│   │   │       │   │   ├── VoitureServiceImpl.java
+│   │   │       │   │   └── ...
+│   │   │       ├── controller                          🌐 Couche API / Contrôleurs
+│   │   │       │   ├── ClientController.java
+│   │   │       │   ├── VoitureController.java
+│   │   │       │   ├── LocationController.java
+│   │   │       │   ├── AgenceController.java
+│   │   │       │   ├── CategorieController.java
+│   │   │       │   └── UtilisateurController.java
+│   │   │       ├── dto                                 📤 Objets de transfert de données
+│   │   │       │   ├── request
+│   │   │       │   │   ├── ClientRequest.java
+│   │   │       │   │   ├── ConnexionRequest.java
+│   │   │       │   │   └── LocationRequest.java
+│   │   │       │   └── response
+│   │   │       │       ├── ClientResponse.java
+│   │   │       │       ├── ConnexionResponse.java
+│   │   │       │       └── ApiResponse.java
+│   │   │       ├── exception                           ⚠️ Gestion des exceptions
+│   │   │       │   ├── ResourceNotFoundException.java
+│   │   │       │   ├── DuplicateResourceException.java
+│   │   │       │   └── GlobalExceptionHandler.java
+│   │   │       ├── mapper                              🔄 Convertisseur Entity ↔ DTO
+│   │   │       │   ├── ClientMapper.java
+│   │   │       │   ├── VoitureMapper.java
+│   │   │       │   └── LocationMapper.java
+│   │   │       └── utils                               🛠️ Utilitaires
+│   │   │           ├── JwtUtil.java
+│   │   │           ├── DateUtils.java
+│   │   │           └── ValidationUtil.java
+│   │   └── resources
+│   │       ├── static                                   📁 Fichiers statiques (images, CSS...)
+│   │       ├── templates                                📁 Pages Thymeleaf (si besoin)
+│   │       ├── application.properties                   ⚙️ Configuration de l'application
+│   │       ├── application-dev.properties              (environnement dev)
+│   │       └── application-prod.properties              (environnement prod)
+│   └── test
+│       └── java
+│           └── genie
+│               ├── service                              ✅ Tests des services
+│               │   └── ClientServiceTest.java
+│               ├── controller                           ✅ Tests des contrôleurs
+│               │   └── ClientControllerTest.java
+│               └── repository                           ✅ Tests des repositories
+│                   └── ClientRepositoryTest.java
+└── pom.xml                                              📦 Dépendances Maven

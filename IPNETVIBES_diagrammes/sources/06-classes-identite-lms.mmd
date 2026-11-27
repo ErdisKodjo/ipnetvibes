@@ -1,0 +1,85 @@
+classDiagram
+  class Utilisateur {
+    +UUID id
+    +String email
+    +String passwordHash
+    +Role role
+    +StatutCompte statut
+  }
+  class Filiere {
+    +String nom
+    +String niveau
+  }
+  class Groupe {
+    +String nom
+  }
+  class Cours {
+    +String code
+    +String annee
+  }
+  class Chapitre {
+    +String titre
+    +int ordre
+  }
+  class Ressource {
+    +TypeRessource type
+    +String url
+  }
+  class Devoir {
+    +String titre
+    +date dateLimite
+    +boolean autoriseRetard
+  }
+  class Rendu {
+    +date horodatage
+    +StatutRendu statut
+  }
+  class Note {
+    +float valeur
+    +String appreciation
+    +boolean publiee
+  }
+  class Seance {
+    +String salle
+    +String jour
+    +time heureDebut
+  }
+  class Quiz {
+    +String titre
+    +int tentativesMax
+    +int dureeMin
+  }
+  class Question {
+    <<interface>>
+    +corriger()
+  }
+  class QuestionQcm
+  class QuestionTrous
+  class QuestionAssociation
+  class QuestionCourte
+  class TentativeQuiz {
+    +float score
+    +StatutTentative statut
+  }
+
+  Filiere "1" --> "*" Utilisateur
+  Groupe "1" --> "*" Utilisateur
+  Filiere "1" --> "*" Cours
+  Utilisateur "1" --> "*" Cours : enseigne
+  Utilisateur "*" --> "*" Cours : inscrit
+  Cours "1" --> "*" Chapitre
+  Chapitre "1" --> "*" Ressource
+  Cours "1" --> "*" Devoir
+  Devoir "1" --> "*" Rendu
+  Utilisateur "1" --> "*" Rendu
+  Cours "1" --> "*" Note
+  Utilisateur "1" --> "*" Note
+  Filiere "1" --> "*" Seance
+  Cours "1" --> "*" Quiz
+  Quiz "1" --> "*" Question
+  Question <|.. QuestionQcm
+  Question <|.. QuestionTrous
+  Question <|.. QuestionAssociation
+  Question <|.. QuestionCourte
+  Quiz "1" --> "*" TentativeQuiz
+  Utilisateur "1" --> "*" TentativeQuiz

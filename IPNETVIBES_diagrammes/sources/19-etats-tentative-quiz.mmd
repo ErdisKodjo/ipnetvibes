@@ -1,0 +1,5 @@
+stateDiagram-v2
+  [*] --> EnCours
+  EnCours --> Terminee : soumission ou temps ecoule
+  Terminee --> Corrigee : score calcule
+  Corrigee --> [*]

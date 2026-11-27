@@ -1,0 +1,62 @@
+h1 {
+  margin-top: 0;
+}
+
+.cartes {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.cartes li {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgb(31 58 95 / 8%);
+}
+
+.cartes button {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  color: #1F3A5F;
+  display: grid;
+  gap: 4px;
+  padding: 16px;
+}
+
+.non-lue {
+  border-left: 4px solid #F5A623;
+}
+
+.formulaire {
+  display: grid;
+  gap: 12px;
+  max-width: 420px;
+}
+
+label.ligne {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+button, .suite {
+  min-height: 44px;
+  border: 0;
+  border-radius: 8px;
+  padding: 0 12px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.formulaire button, .suite {
+  background: #F5A623;
+  color: #1F3A5F;
+  font-weight: 700;
+}
+
+.erreur {
+  color: #9b1c1c;
+}

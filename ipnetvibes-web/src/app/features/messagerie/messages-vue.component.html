@@ -1,0 +1,71 @@
+<h1>Messages</h1>
+<p>{{ canal() === 'direct' ? 'En direct' : 'Actualisation toutes les 4 secondes' }}</p>
+<form [formGroup]="contact()" (ngSubmit)="demarrer.emit()" class="composer">
+  <label>
+    Écrire à
+    <input type="email" formControlName="email" placeholder="prenom.nom@ipnet.local">
+  </label>
+  <app-bouton>Ouvrir</app-bouton>
+</form>
+<form [formGroup]="groupe()" (ngSubmit)="creerGroupe.emit()" class="composer">
+  <label>Groupe <input formControlName="titre" placeholder="Titre"></label>
+  <label>
+    Participants
+    <textarea formControlName="emails" rows="2" placeholder="Un e-mail par ligne"></textarea>
+  </label>
+  <app-bouton>Créer le groupe</app-bouton>
+</form>
+@if (messageInfo()) {
+  <p role="status">{{ messageInfo() }}</p>
+}
+@if (erreur()) {
+  <p class="erreur" role="alert">{{ erreur() }}</p>
+}
+<div class="split">
+  <ul class="cartes">
+    @if (conversations().length === 0) {
+      <li>Aucune conversation.</li>
+    }
+    @for (conversation of conversations(); track conversation.publicId) {
+      <li>
+        <button type="button" [class.courante]="ouverte() === conversation.publicId" (click)="ouvrir.emit(conversation)">
+          {{ titre(conversation) }}
+        </button>
+      </li>
+    }
+  </ul>
+  <section>
+    @if (!ouverte()) {
+      <p>Choisissez une conversation.</p>
+    } @else {
+      <ul class="fil">
+        @for (message of messages(); track message.publicId) {
+          <li [class.moi]="message.auteurId === moi()">
+            @if (message.texte) {
+              <p>{{ message.texte }}</p>
+            }
+            @if (message.nomFichier) {
+              <button type="button" (click)="telecharger.emit(message)">{{ message.nomFichier }}</button>
+            }
+            <span>{{ message.envoyeLe | dateCampus:'dd/MM HH:mm' }}@if (message.lu) { · Lu }</span>
+            <button type="button" (click)="preparerSignalement.emit(message)">Signaler</button>
+            @if (signale() === message.publicId) {
+              <form [formGroup]="motif()" (ngSubmit)="signalerMessage.emit(message)">
+                <input formControlName="texte" placeholder="Motif">
+                <button type="submit">Envoyer</button>
+              </form>
+            }
+          </li>
+        }
+      </ul>
+      @if (ecrit()) {
+        <p role="status">Quelqu'un écrit…</p>
+      }
+      <form [formGroup]="brouillon()" (ngSubmit)="envoyer.emit()" class="composer">
+        <input formControlName="texte" placeholder="Votre message" (input)="saisie.emit()">
+        <input type="file" (change)="choisirFichier.emit($event)">
+        <app-bouton>Envoyer</app-bouton>
+      </form>
+    }
+  </section>
+</div>

@@ -1,0 +1,22 @@
+<app-carte>
+  <p class="marque">IPNETVIBES</p>
+  <h1>Connexion</h1>
+  <form [formGroup]="form()" (ngSubmit)="envoyer.emit()">
+    <label>
+      E-mail
+      <input type="email" formControlName="email" autocomplete="username">
+    </label>
+    <label>
+      Mot de passe
+      <input type="password" formControlName="motDePasse" autocomplete="current-password">
+    </label>
+    @if (erreur()) {
+      <p class="erreur" role="alert">{{ erreur() }}</p>
+    }
+    <app-bouton [desactive]="enCours()">{{ enCours() ? 'Connexion…' : 'Entrer' }}</app-bouton>
+  </form>
+  <p class="liens">
+    <a routerLink="/inscription">J'ai une invitation</a>
+    <a routerLink="/mot-de-passe">Mot de passe oublié</a>
+  </p>
+</app-carte>

@@ -1,0 +1,7 @@
+stateDiagram-v2
+  [*] --> Ouvert
+  Ouvert --> EnCours : prise en charge
+  EnCours --> TraiteFerme : avertissement ou bannissement
+  EnCours --> TraiteSupprime : contenu supprime
+  TraiteFerme --> [*]
+  TraiteSupprime --> [*]

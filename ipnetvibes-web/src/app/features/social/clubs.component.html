@@ -1,0 +1,15 @@
+<app-clubs-vue
+  [message]="message()"
+  [erreur]="erreur()"
+  [clubs]="clubs()"
+  [publications]="publications()"
+  [ouvert]="ouvert()"
+  [creation]="creation"
+  [messageClub]="messageClub"
+  (creer)="creer()"
+  (ouvrir)="ouvrir($event)"
+  (adherer)="adherer($event)"
+  (quitter)="quitter($event)"
+  (publier)="publier($event)"
+  (inviter)="inviter($event.club, $event.email)"
+/>

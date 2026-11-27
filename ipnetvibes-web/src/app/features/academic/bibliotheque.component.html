@@ -1,0 +1,16 @@
+<app-bibliotheque-vue
+  [message]="message()"
+  [erreur]="erreur()"
+  [depot]="depot"
+  [parent]="parent"
+  [filieres]="filieres()"
+  [enfants]="enfants()"
+  [filiereId]="filiereId()"
+  [documents]="documents()"
+  [form]="form"
+  (choisirFiliere)="choisirFiliere($event)"
+  (choisirEnfant)="choisirEnfant($event)"
+  (choisirFichier)="choisirFichier($event)"
+  (deposer)="deposer()"
+  (telecharger)="telecharger($event)"
+/>

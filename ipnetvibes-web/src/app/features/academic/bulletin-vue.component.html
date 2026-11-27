@@ -1,0 +1,37 @@
+<h1>Bulletin</h1>
+@if (parent()) {
+  @if (enfants().length === 0) {
+    <p>Aucun étudiant n'est lié à ce compte.</p>
+  } @else {
+    <label>
+      Étudiant
+      <select [value]="enfantId()" (change)="choisir.emit($any($event.target).value)">
+        @for (enfant of enfants(); track enfant.publicId) {
+          <option [value]="enfant.publicId">{{ enfant.prenom }} {{ enfant.nom }}</option>
+        }
+      </select>
+    </label>
+  }
+}
+@if (!etudiant() && !parent()) {
+  <p>Le bulletin reprend les notes publiées de l'étudiant.</p>
+} @else if (etudiant() || enfants().length > 0) {
+  <app-bouton type="button" (click)="imprimer.emit()">Enregistrer en PDF</app-bouton>
+  @if (lignes().length === 0) {
+    <p>Aucune note publiée.</p>
+  }
+  @for (ligne of lignes(); track ligne.code) {
+    <section>
+      <h2>{{ ligne.cours }}</h2>
+      <p>{{ ligne.code }} · moyenne {{ ligne.moyenne === null ? '—' : ligne.moyenne }}</p>
+      <ul>
+        @for (note of ligne.notes; track note.publicId) {
+          <li>{{ note.valeur }}/{{ note.bareme }}@if (note.appreciation) { · {{ note.appreciation }} }</li>
+        }
+      </ul>
+    </section>
+  }
+}
+@if (erreur()) {
+  <p class="erreur" role="alert">{{ erreur() }}</p>
+}

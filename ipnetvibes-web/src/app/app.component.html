@@ -1,0 +1,7 @@
+@if (ecritures() > 0) {
+  <div class="chargement" role="progressbar" aria-label="Enregistrement en cours"></div>
+}
+<router-outlet></router-outlet>
+@if (message()) {
+  <p class="snackbar" role="alert">{{ message() }}</p>
+}

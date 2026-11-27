@@ -1,0 +1,65 @@
+classDiagram
+  class Utilisateur
+  class Publication {
+    +String contenu
+    +Visibilite visibilite
+    +date creation
+  }
+  class Commentaire {
+    +String texte
+    +UUID parentId
+  }
+  class Reaction {
+    +TypeReaction type
+  }
+  class Media {
+    +String url
+    +String type
+  }
+  class Evenement {
+    +String titre
+    +date debut
+    +String lieu
+    +int capacite
+    +StatutEvenement statut
+  }
+  class InscriptionEvenement
+  class Club {
+    +String nom
+    +boolean prive
+  }
+  class MembreClub
+  class Story {
+    +date expiration
+  }
+  class Sondage {
+    +date cloture
+  }
+  class Vote
+  class Conversation {
+    +TypeConversation type
+  }
+  class Participant
+  class Message {
+    +String texte
+    +boolean lu
+    +date envoi
+  }
+
+  Utilisateur "1" --> "*" Publication
+  Publication "1" --> "*" Commentaire
+  Publication "1" --> "*" Reaction
+  Publication "1" --> "*" Media
+  Commentaire "*" --> "0..1" Commentaire : reponse
+  Utilisateur "1" --> "*" InscriptionEvenement
+  Evenement "1" --> "*" InscriptionEvenement
+  Club "1" --> "*" Publication
+  Club "1" --> "*" MembreClub
+  Utilisateur "1" --> "*" MembreClub
+  Utilisateur "1" --> "*" Story
+  Publication "1" --> "0..1" Sondage
+  Sondage "1" --> "*" Vote
+  Conversation "1" --> "*" Message
+  Conversation "1" --> "*" Participant
+  Utilisateur "1" --> "*" Participant
+  Utilisateur "1" --> "*" Message

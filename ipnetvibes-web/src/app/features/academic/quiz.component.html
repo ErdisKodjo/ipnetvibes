@@ -1,0 +1,14 @@
+<app-quiz-vue
+  [quiz]="quiz()"
+  [erreur]="erreur()"
+  [score]="score()"
+  [reste]="reste()"
+  [etudiant]="etudiant"
+  [choix]="choix()"
+  [textes]="textes()"
+  [paires]="paires()"
+  (choisir)="choisir($event.index, $event.valeur)"
+  (ecrire)="ecrire($event.index, $event.evenement)"
+  (associer)="associer($event.index, $event.gauche, $event.evenement)"
+  (soumettre)="soumettre()"
+/>

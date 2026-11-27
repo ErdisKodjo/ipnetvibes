@@ -1,0 +1,20 @@
+h1 {
+  margin-top: 0;
+}
+
+.formulaire {
+  display: grid;
+  gap: 12px;
+  max-width: 420px;
+}
+
+label.ligne {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.erreur {
+  color: #9b1c1c;
+}

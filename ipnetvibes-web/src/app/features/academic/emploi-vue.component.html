@@ -1,0 +1,87 @@
+<h1>Emploi du temps</h1>
+@if (parent() && enfants().length > 0) {
+  <label>
+    Étudiant
+    <select [value]="enfantId()" (change)="choisirEnfant.emit($any($event.target).value)">
+      @for (enfant of enfants(); track enfant.publicId) {
+        <option [value]="enfant.publicId">{{ enfant.prenom }} {{ enfant.nom }}</option>
+      }
+    </select>
+  </label>
+}
+@if (parent() && enfants().length === 0 && !erreur()) {
+  <p>Aucun étudiant n'est lié à ce compte.</p>
+}
+@if (message()) {
+  <p role="status">{{ message() }}</p>
+}
+@if (erreur()) {
+  <p class="erreur" role="alert">{{ erreur() }}</p>
+}
+@if (enseignant()) {
+  <form [formGroup]="form()" (ngSubmit)="planifier.emit()" class="composer">
+    <label>
+      Cours
+      <select formControlName="coursId" (change)="changerCours.emit()">
+        @for (cours of cours(); track cours.publicId) {
+          <option [value]="cours.publicId">{{ cours.nom }}</option>
+        }
+      </select>
+    </label>
+    <label>Salle <input formControlName="salle"></label>
+    <label>
+      Jour
+      <select formControlName="jour">
+        <option value="LUNDI">Lundi</option>
+        <option value="MARDI">Mardi</option>
+        <option value="MERCREDI">Mercredi</option>
+        <option value="JEUDI">Jeudi</option>
+        <option value="VENDREDI">Vendredi</option>
+        <option value="SAMEDI">Samedi</option>
+      </select>
+    </label>
+    <label>Début <input type="time" formControlName="heureDebut"></label>
+    <label>Fin <input type="time" formControlName="heureFin"></label>
+    <app-bouton>Planifier</app-bouton>
+  </form>
+}
+@if (filiereId()) {
+  <app-bouton type="button" (click)="telecharger.emit()">Télécharger l'agenda</app-bouton>
+}
+@if (seances().length === 0 && !erreur()) {
+  <p>Aucune séance planifiée.</p>
+} @else if (seances().length > 0) {
+  <ul class="cartes">
+    @for (seance of seances(); track seance.publicId) {
+      <li>
+        <strong>{{ seance.jour }}</strong>
+        <span>{{ seance.heureDebut }} – {{ seance.heureFin }} · {{ seance.salle }}</span>
+        @if (!parent()) {
+          <app-bouton type="button" (click)="ouvrirAppel.emit(seance)">{{ enseignant() ? 'Faire l\'appel' : 'Ma présence' }}</app-bouton>
+        }
+        @if (appel() === seance.publicId) {
+          <label>Date <input type="date" [value]="jourAppel()" (change)="choisirJour.emit($event)"></label>
+          @if (lignes().length === 0) {
+            <p>Aucun étudiant inscrit pour cette date.</p>
+          }
+          @for (ligne of lignes(); track ligne.etudiantId) {
+            @if (enseignant()) {
+              <label class="ligne">
+                <input type="checkbox" [checked]="ligne.present" (change)="cocher.emit({ ligne, evenement: $event })">
+                {{ ligne.prenom }} {{ ligne.nom }}
+                @if (!ligne.saisi) {
+                  <span>non saisi</span>
+                }
+              </label>
+            } @else {
+              <p>{{ ligne.saisi ? (ligne.present ? 'Présent' : 'Absent') : 'Appel non saisi' }}</p>
+            }
+          }
+          @if (enseignant() && lignes().length > 0) {
+            <app-bouton type="button" (click)="enregistrerAppel.emit()">Enregistrer l'appel</app-bouton>
+          }
+        }
+      </li>
+    }
+  </ul>
+}

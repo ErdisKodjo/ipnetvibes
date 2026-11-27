@@ -1,0 +1,13 @@
+sequenceDiagram
+  participant Admin as Administrateur
+  participant API as API identity
+  participant DB as PostgreSQL
+  participant Mail as SMTP
+  participant User as Etudiant
+  Admin->>API : importer ou inviter
+  API->>DB : creer invitation 7 jours
+  API->>Mail : envoyer le lien
+  Mail-->>User : e-mail d invitation
+  User->>API : definir le mot de passe
+  API->>DB : creer le compte, hash bcrypt
+  API-->>User : access token et refresh token

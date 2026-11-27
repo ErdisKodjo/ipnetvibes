@@ -1,0 +1,24 @@
+flowchart TB
+  subgraph web [Angular 17, chargement differe]
+    wauth[auth]
+    waca[academic]
+    wsoc[social]
+    wmsg[messaging]
+    wadm[admin]
+  end
+  interceptor[Intercepteur JWT]
+  subgraph mobile [Flutter, architecture en trois couches]
+    presentation[presentation : ecrans et Riverpod]
+    domain[domain : cas d usage]
+    data[data : API, Hive, secure storage]
+  end
+  api[API REST /api/v1]
+  wauth --> interceptor
+  waca --> interceptor
+  wsoc --> interceptor
+  wmsg --> interceptor
+  wadm --> interceptor
+  interceptor --> api
+  presentation --> domain
+  domain --> data
+  data --> api

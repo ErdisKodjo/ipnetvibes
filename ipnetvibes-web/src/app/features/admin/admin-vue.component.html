@@ -1,0 +1,188 @@
+<h1>Administration</h1>
+@if (!staff()) {
+  <p>Cette page est réservée à l'administration.</p>
+} @else {
+  @if (message()) {
+    <p role="status">{{ message() }}</p>
+  }
+  @if (erreur()) {
+    <p class="erreur" role="alert">{{ erreur() }}</p>
+  }
+
+  <section>
+    <h2>Établissement</h2>
+    <form [formGroup]="campus()" (ngSubmit)="enregistrerCampus.emit()" class="formulaire">
+      <label>Nom <input formControlName="nom"></label>
+      <label>Fuseau <input formControlName="fuseau" placeholder="Europe/Paris"></label>
+      <label>Année scolaire <input formControlName="annee"></label>
+      <app-bouton>Enregistrer</app-bouton>
+    </form>
+  </section>
+
+  <section>
+    <h2>Lien parent</h2>
+    <form [formGroup]="lien()" (ngSubmit)="lierParent.emit()" class="formulaire">
+      <label>E-mail du parent <input type="email" formControlName="parent"></label>
+      <label>E-mail de l'étudiant <input type="email" formControlName="etudiant"></label>
+      <app-bouton>Lier</app-bouton>
+    </form>
+  </section>
+
+  <section>
+    <h2>Invitation</h2>
+    <form [formGroup]="invitation()" (ngSubmit)="inviter.emit()" class="formulaire">
+      <label>E-mail <input type="email" formControlName="email"></label>
+      <label>
+        Rôle
+        <select formControlName="role">
+          <option value="ETUDIANT">Étudiant</option>
+          <option value="ENSEIGNANT">Enseignant</option>
+          <option value="ADMINISTRATIF">Administratif</option>
+          <option value="PARENT">Parent</option>
+        </select>
+      </label>
+      <label>
+        Filière
+        <select formControlName="filiereId">
+          <option value="">Aucune</option>
+          @for (filiere of filieres(); track filiere.publicId) {
+            <option [value]="filiere.publicId">{{ filiere.nom }}</option>
+          }
+        </select>
+      </label>
+      <app-bouton>Inviter</app-bouton>
+    </form>
+    @if (jeton()) {
+      <p>Jeton : {{ jeton() }}</p>
+    }
+  </section>
+
+  <section>
+    <h2>Annonce</h2>
+    <form [formGroup]="annonce()" (ngSubmit)="publierAnnonce.emit()" class="formulaire">
+      <label>Titre <input formControlName="titre"></label>
+      <label>Message <textarea formControlName="message" rows="3"></textarea></label>
+      <label class="ligne"><input type="checkbox" formControlName="prioritaire"> Prioritaire</label>
+      <label>
+        Rôle destinataire
+        <select formControlName="role">
+          <option value="">Tout le monde</option>
+          <option value="ETUDIANT">Étudiant</option>
+          <option value="ENSEIGNANT">Enseignant</option>
+          <option value="ADMINISTRATIF">Administratif</option>
+          <option value="PARENT">Parent</option>
+        </select>
+      </label>
+      <label>
+        Filière
+        <select formControlName="filiereId">
+          <option value="">Toutes</option>
+          @for (filiere of filieres(); track filiere.publicId) {
+            <option [value]="filiere.publicId">{{ filiere.nom }}</option>
+          }
+        </select>
+      </label>
+      <app-bouton>Publier</app-bouton>
+    </form>
+  </section>
+
+  <section>
+    <h2>Filières et groupes</h2>
+    <form [formGroup]="filiere()" (ngSubmit)="creerFiliere.emit()" class="formulaire">
+      <label>Nom <input formControlName="nom"></label>
+      <label>Niveau <input formControlName="niveau"></label>
+      <app-bouton>Créer la filière</app-bouton>
+    </form>
+    <form [formGroup]="groupe()" (ngSubmit)="creerGroupe.emit()" class="formulaire">
+      <label>Groupe <input formControlName="nom"></label>
+      <label>
+        Filière
+        <select formControlName="filiereId">
+          <option value="">Choisir</option>
+          @for (filiere of filieres(); track filiere.publicId) {
+            <option [value]="filiere.publicId">{{ filiere.nom }}</option>
+          }
+        </select>
+      </label>
+      <app-bouton>Créer le groupe</app-bouton>
+    </form>
+  </section>
+
+  <section>
+    <h2>Import des comptes</h2>
+    <p>Colonnes : email, nom, prenom, role, filiere, groupe.</p>
+    <form (ngSubmit)="importer.emit()" class="formulaire">
+      <input type="file" accept=".csv,text/csv" (change)="choisirFichier.emit($event)">
+      <app-bouton>Importer</app-bouton>
+    </form>
+    @if (rapport(); as resultat) {
+      <p>{{ resultat.reussites }} réussite(s), {{ resultat.erreurs }} erreur(s).</p>
+      <ul class="cartes">
+        @for (ligne of resultat.lignes; track ligne.ligne) {
+          <li>{{ ligne.ligne }} · {{ ligne.email }} · {{ ligne.statut }} · {{ ligne.detail }}</li>
+        }
+      </ul>
+    }
+  </section>
+
+  <section>
+    <h2>Compte</h2>
+    <form [formGroup]="compte()" class="formulaire">
+      <label>E-mail <input type="email" formControlName="email"></label>
+      <div class="actions">
+        <app-bouton type="button" variante="orange" (click)="suspendre.emit()">Suspendre</app-bouton>
+        <app-bouton type="button" variante="orange" (click)="activer.emit()">Activer</app-bouton>
+      </div>
+    </form>
+  </section>
+
+  <section>
+    <h2>Modération</h2>
+    @if (signalements().length === 0) {
+      <p>Aucun signalement.</p>
+    }
+    <ul class="cartes">
+      @for (signalement of signalements(); track signalement.publicId) {
+        <li>
+          <strong>{{ signalement.cibleType }} · {{ signalement.statut }}</strong>
+          <p>{{ signalement.motif }}</p>
+          <span>{{ signalement.creeLe | dateCampus:'dd/MM/yyyy HH:mm' }}</span>
+          @if (administrateur() && signalement.statut === 'OUVERT') {
+            <app-bouton type="button" (click)="prendre.emit(signalement)">Prendre en charge</app-bouton>
+          }
+          @if (administrateur() && signalement.statut === 'EN_COURS') {
+            <form [formGroup]="sanction()" (ngSubmit)="sanctionner.emit(signalement)" class="formulaire">
+              <select formControlName="type">
+                <option value="AVERTIR">Avertir</option>
+                <option value="SUPPRIMER">Supprimer</option>
+                <option value="BANNIR_TEMPORAIREMENT">Bannir temporairement</option>
+                <option value="BANNIR_DEFINITIVEMENT">Bannir définitivement</option>
+              </select>
+              @if (typeSanction() === 'BANNIR_TEMPORAIREMENT') {
+                <label>Heures <input type="number" formControlName="dureeHeures" min="1"></label>
+              }
+              <app-bouton>Sanctionner</app-bouton>
+            </form>
+          }
+        </li>
+      }
+    </ul>
+  </section>
+
+  @if (administrateur()) {
+    <section>
+      <h2>Journal d'audit</h2>
+      <ul class="cartes">
+        @for (entree of journal(); track entree.dateAction + entree.action + entree.reference) {
+          <li>
+            <strong>{{ entree.action }}</strong>
+            <span>{{ entree.entite }} · {{ entree.reference }} · {{ entree.dateAction | dateCampus:'dd/MM/yyyy HH:mm' }}</span>
+          </li>
+        }
+      </ul>
+      @if ((pageAudit() + 1) * 20 < totalAudit()) {
+        <app-bouton type="button" (click)="suiteAudit.emit()">Page suivante</app-bouton>
+      }
+    </section>
+  }
+}

@@ -1,0 +1,252 @@
+package com.ipnet.vibes.service.impl;
+
+import com.ipnet.vibes.service.interfaces.PublicationService;
+
+import tools.jackson.databind.ObjectMapper;
+import com.ipnet.vibes.entity.Utilisateur;
+import com.ipnet.vibes.service.interfaces.CacheLectures;
+import com.ipnet.vibes.exception.ApiException;
+import com.ipnet.vibes.service.interfaces.StockageFichiers;
+import com.ipnet.vibes.entity.Club;
+import com.ipnet.vibes.entity.Commentaire;
+import com.ipnet.vibes.entity.RoleUtilisateur;
+import com.ipnet.vibes.entity.MediaPublication;
+import com.ipnet.vibes.entity.Publication;
+import com.ipnet.vibes.entity.Reaction;
+import com.ipnet.vibes.entity.TypeReaction;
+import com.ipnet.vibes.entity.Visibilite;
+import com.ipnet.vibes.repository.ClubRepository;
+import com.ipnet.vibes.repository.CommentaireRepository;
+import com.ipnet.vibes.repository.MembreClubRepository;
+import com.ipnet.vibes.repository.MediaPublicationRepository;
+import com.ipnet.vibes.repository.PublicationRepository;
+import com.ipnet.vibes.repository.ReactionRepository;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
+
+@Service
+public class PublicationServiceImpl implements PublicationService {
+
+    private final PublicationRepository publications;
+    private final ClubRepository clubs;
+    private final MembreClubRepository membresClub;
+    private final CommentaireRepository commentaires;
+    private final ReactionRepository reactions;
+    private final MediaPublicationRepository medias;
+    private final Acteur acteur;
+    private final StockageFichiers stockage;
+    private final ApplicationEventPublisher events;
+    private static final UUID NIL = new UUID(0, 0);
+
+    private final Clock clock;
+    private final CacheLectures cache;
+    private final ObjectMapper json;
+
+    public PublicationServiceImpl(PublicationRepository publications, ClubRepository clubs, MembreClubRepository membresClub,
+                              CommentaireRepository commentaires, ReactionRepository reactions, MediaPublicationRepository medias, Acteur acteur,
+                              StockageFichiers stockage, ApplicationEventPublisher events, Clock clock,
+                              CacheLectures cache, ObjectMapper json) {
+        this.publications = publications;
+        this.clubs = clubs;
+        this.membresClub = membresClub;
+        this.commentaires = commentaires;
+        this.reactions = reactions;
+        this.medias = medias;
+        this.acteur = acteur;
+        this.stockage = stockage;
+        this.events = events;
+        this.clock = clock;
+        this.cache = cache;
+        this.json = json;
+    }
+
+    @Transactional
+    public Publication publier(String texte, Visibilite visibilite) {
+        Utilisateur auteur = acteur.courant();
+        UUID filiere = Acteur.filiere(auteur);
+        UUID groupe = Acteur.groupe(auteur);
+        if (visibilite == Visibilite.FILIERE && filiere == null) {
+            throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "FILIERE_ABSENTE", "Ce compte n'est rattaché à aucune filière");
+        }
+        if (visibilite == Visibilite.GROUPE && groupe == null) {
+            throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "GROUPE_ABSENT", "Ce compte n'est rattaché à aucun groupe");
+        }
+        Publication publication = publications.save(new Publication(
+                auteur.getPublicId(), texte.trim(), visibilite,
+                visibilite == Visibilite.FILIERE ? filiere : null,
+                visibilite == Visibilite.GROUPE ? groupe : null,
+                clock.instant()));
+        cache.invalider("fil");
+        return publication;
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Publication> fil(int page, int taille) {
+        Utilisateur lecteur = acteur.courant();
+        UUID filiere = Acteur.filiere(lecteur);
+        UUID groupe = Acteur.groupe(lecteur);
+        String cle = "fil:" + lecteur.getPublicId() + ":" + page + ":" + taille + ":" + cache.version("fil");
+        var garde = cache.lire(cle);
+        if (garde.isPresent()) {
+            try {
+                PageFil pageFil = json.readValue(garde.get(), PageFil.class);
+                List<Publication> contenu = pageFil.contenu().stream().map(LigneFil::publication).toList();
+                return new PageImpl<>(contenu, PageRequest.of(page, taille), pageFil.total());
+            } catch (Exception ignore) {
+                cache.invalider("fil");
+            }
+        }
+        Page<Publication> resultat = publications.fil(
+                lecteur.getPublicId(),
+                filiere == null ? NIL : filiere,
+                groupe == null ? NIL : groupe,
+                Visibilite.ETABLISSEMENT,
+                Visibilite.FILIERE,
+                Visibilite.GROUPE,
+                PageRequest.of(page, taille, Sort.by(Sort.Direction.DESC, "creeLe")));
+        try {
+            cache.memoriser(cle, json.writeValueAsString(PageFil.depuis(resultat)), Duration.ofMinutes(2));
+        } catch (Exception ignore) {
+            cache.invalider("fil");
+        }
+        return resultat;
+    }
+
+    public record LigneFil(UUID publicId, UUID auteurId, String contenu, Visibilite visibilite, UUID filiereId, UUID groupeId, Instant creeLe) {
+        static LigneFil depuis(Publication publication) {
+            return new LigneFil(publication.getPublicId(), publication.getAuteurId(), publication.getContenu(), publication.getVisibilite(),
+                    publication.getFiliereId(), publication.getGroupeId(), publication.getCreeLe());
+        }
+
+        Publication publication() {
+            Publication copie = new Publication(auteurId, contenu, visibilite, filiereId, groupeId, creeLe);
+            copie.definirPublicId(publicId);
+            return copie;
+        }
+    }
+
+    public record PageFil(List<LigneFil> contenu, long total) {
+        static PageFil depuis(Page<Publication> page) {
+            return new PageFil(page.getContent().stream().map(LigneFil::depuis).toList(), page.getTotalElements());
+        }
+    }
+
+    @Transactional
+    public Commentaire commenter(UUID publicationId, UUID parentId, String texte) {
+        Publication publication = exigerLecture(publicationId);
+        Utilisateur auteur = acteur.courant();
+        if (parentId != null) {
+            Commentaire parent = commentaires.findByPublicId(parentId)
+                    .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "COMMENTAIRE_INTROUVABLE", "Commentaire introuvable"));
+            if (!parent.getPublicationId().equals(publicationId)) {
+                throw new ApiException(HttpStatus.BAD_REQUEST, "COMMENTAIRE_HORS_PUBLICATION", "Le commentaire parent appartient à une autre publication");
+            }
+            if (parent.getParentId() != null) {
+                throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "COMMENTAIRE_NIVEAU", "Un commentaire ne répond qu'au message ou à une réponse");
+            }
+        }
+        Commentaire commentaire = commentaires.save(new Commentaire(
+                publicationId, auteur.getPublicId(), parentId, texte.trim(), clock.instant()));
+        if (!publication.getAuteurId().equals(auteur.getPublicId())) {
+            events.publishEvent(new Avis(publication.getAuteurId(), "COMMENTAIRE", "Nouveau commentaire", texte.trim()));
+        }
+        return commentaire;
+    }
+
+    @Transactional(readOnly = true)
+    public java.util.List<Commentaire> commentaires(UUID publicationId) {
+        exigerLecture(publicationId);
+        return commentaires.findByPublicationIdOrderByCreeLeAsc(publicationId);
+    }
+
+    @Transactional
+    public Reaction reagir(UUID publicationId, TypeReaction type) {
+        Publication publication = exigerLecture(publicationId);
+        Utilisateur auteur = acteur.courant();
+        Reaction reaction = reactions.findByPublicationIdAndAuteurId(publicationId, auteur.getPublicId())
+                .orElseGet(() -> reactions.save(new Reaction(publicationId, auteur.getPublicId(), type)));
+        reaction.changer(type);
+        if (!publication.getAuteurId().equals(auteur.getPublicId())) {
+            events.publishEvent(new Avis(publication.getAuteurId(), "REACTION", "Nouvelle réaction", type.name()));
+        }
+        return reaction;
+    }
+
+    @Transactional
+    public void retirerReaction(UUID publicationId) {
+        exigerLecture(publicationId);
+        reactions.findByPublicationIdAndAuteurId(publicationId, acteur.courant().getPublicId())
+                .ifPresent(reactions::delete);
+    }
+
+    @Transactional
+    public MediaPublication joindre(UUID publicationId, String nom, String typeMime, byte[] contenu) {
+        Publication publication = publications.findByPublicId(publicationId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PUBLICATION_INTROUVABLE", "Publication introuvable"));
+        if (!publication.getAuteurId().equals(acteur.courant().getPublicId())) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "ACCES_REFUSE", "Seul l'auteur joint un média");
+        }
+        if (contenu.length == 0 || contenu.length > 20 * 1024 * 1024) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "FICHIER_REFUSE", "Le fichier est vide ou dépasse 20 Mo");
+        }
+        String cle = stockage.deposer("publications/" + publicationId, nom, contenu);
+        return medias.save(new MediaPublication(publicationId, nom, cle,
+                typeMime == null || typeMime.isBlank() ? "application/octet-stream" : typeMime));
+    }
+
+    @Transactional(readOnly = true)
+    public List<MediaPublication> medias(UUID publicationId) {
+        exigerLecture(publicationId);
+        return medias.findByPublicationId(publicationId);
+    }
+
+    @Transactional(readOnly = true)
+    public MediaPublication media(UUID mediaId) {
+        MediaPublication media = medias.findByPublicId(mediaId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "MEDIA_INTROUVABLE", "Média introuvable"));
+        exigerLecture(media.getPublicationId());
+        return media;
+    }
+
+    public byte[] contenu(MediaPublication media) {
+        return stockage.lire(media.getCleStockage());
+    }
+
+    public Publication exigerLecture(UUID publicationId) {
+        Publication publication = publications.findByPublicId(publicationId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PUBLICATION_INTROUVABLE", "Publication introuvable"));
+        Utilisateur lecteur = acteur.courant();
+        if (publication.getClubId() != null) {
+            return exigerClub(publication, lecteur);
+        }
+        if (!publication.visiblePar(lecteur.getPublicId(), Acteur.filiere(lecteur), Acteur.groupe(lecteur))) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "ACCES_REFUSE", "Cette publication ne vous est pas visible");
+        }
+        return publication;
+    }
+
+    private Publication exigerClub(Publication publication, Utilisateur lecteur) {
+        if (lecteur.getRole() == RoleUtilisateur.PARENT) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "ACCES_REFUSE", "Les clubs sont réservés au campus");
+        }
+        Club club = clubs.findByPublicId(publication.getClubId())
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "CLUB_INTROUVABLE", "Club introuvable"));
+        boolean membre = membresClub.existsByClubIdAndUtilisateurId(club.getPublicId(), lecteur.getPublicId());
+        if (club.isPrive() && !membre) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "ACCES_REFUSE", "Ce club est réservé à ses membres");
+        }
+        return publication;
+    }
+}

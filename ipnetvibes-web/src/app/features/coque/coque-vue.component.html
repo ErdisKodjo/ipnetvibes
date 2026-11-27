@@ -1,0 +1,49 @@
+<header class="barre">
+  <strong>IPNETVIBES</strong>
+  <span>{{ nom() }} · {{ annee() }}</span>
+  <nav>
+    <a routerLink="/accueil" routerLinkActive="actif">Accueil</a>
+    @if (!parent()) {
+      <a routerLink="/cours" routerLinkActive="actif">Cours</a>
+    }
+    <a routerLink="/bulletin" routerLinkActive="actif">Bulletin</a>
+    <a routerLink="/emploi" routerLinkActive="actif">Emploi du temps</a>
+    <a routerLink="/bibliotheque" routerLinkActive="actif">Bibliothèque</a>
+    @if (!parent()) {
+      <a routerLink="/fil" routerLinkActive="actif">Fil</a>
+      <a routerLink="/clubs" routerLinkActive="actif">Clubs</a>
+      <a routerLink="/evenements" routerLinkActive="actif">Événements</a>
+      <a routerLink="/messages" routerLinkActive="actif">Messages</a>
+      <a routerLink="/annuaire" routerLinkActive="actif">Annuaire</a>
+    }
+    <a routerLink="/profil" routerLinkActive="actif">Profil</a>
+    <a routerLink="/parametres" routerLinkActive="actif">Paramètres</a>
+    <a routerLink="/notifications" routerLinkActive="actif">
+      Notifications
+      @if (nonLues() > 0) {
+        <span class="pastille">{{ nonLues() }}</span>
+      }
+    </a>
+    @if (staff()) {
+      <a routerLink="/admin" routerLinkActive="actif">Administration</a>
+    }
+    @if (administrateur()) {
+      <a routerLink="/tableau" routerLinkActive="actif">Tableau</a>
+    }
+  </nav>
+  <button type="button" (click)="sortir.emit()">Déconnexion</button>
+</header>
+@if (bannieres().length > 0) {
+  <div class="banniere" role="status">
+    @for (annonce of bannieres(); track annonce.publicId) {
+      <p>
+        <strong>{{ annonce.titre }}</strong>
+        {{ annonce.message }}
+        <button type="button" (click)="fermerAnnonce.emit(annonce.publicId)">Fermer</button>
+      </p>
+    }
+  </div>
+}
+<main>
+  <router-outlet></router-outlet>
+</main>

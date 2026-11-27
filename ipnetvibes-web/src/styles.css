@@ -1,0 +1,24 @@
+:root {
+  color: #1a1a1a;
+  background: #f4f6f8;
+  font-family: Inter, Roboto, "Segoe UI", sans-serif;
+  font-size: 16px;
+}
+
+body {
+  margin: 0;
+}
+
+h1, p {
+  line-height: 1.4;
+}
+
+@media print {
+  .barre, button, a, form, input, select, textarea {
+    display: none !important;
+  }
+
+  body, :root {
+    background: #fff;
+  }
+}

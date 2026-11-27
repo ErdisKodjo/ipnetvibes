@@ -1,0 +1,27 @@
+<app-carte>
+  <p class="marque">IPNETVIBES</p>
+  <h1>Inscription</h1>
+  <form [formGroup]="form()" (ngSubmit)="envoyer.emit()">
+    <label>
+      Jeton d'invitation
+      <input type="text" formControlName="token" autocomplete="one-time-code">
+    </label>
+    <label>
+      Nom
+      <input type="text" formControlName="nom" autocomplete="family-name">
+    </label>
+    <label>
+      Prénom
+      <input type="text" formControlName="prenom" autocomplete="given-name">
+    </label>
+    <label>
+      Mot de passe
+      <input type="password" formControlName="motDePasse" autocomplete="new-password">
+    </label>
+    @if (erreur()) {
+      <p class="erreur" role="alert">{{ erreur() }}</p>
+    }
+    <app-bouton [desactive]="enCours()">{{ enCours() ? 'Création…' : 'Créer le compte' }}</app-bouton>
+  </form>
+  <p class="liens"><a routerLink="/connexion">J'ai déjà un compte</a></p>
+</app-carte>

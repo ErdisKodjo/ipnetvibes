@@ -1,0 +1,29 @@
+<app-carte>
+  <p class="marque">IPNETVIBES</p>
+  <h1>Mot de passe</h1>
+  <form [formGroup]="demande()" (ngSubmit)="demander.emit()">
+    <label>
+      E-mail
+      <input type="email" formControlName="email" autocomplete="username">
+    </label>
+    <app-bouton [desactive]="enCours()">Recevoir un jeton</app-bouton>
+  </form>
+  <form [formGroup]="reset()" (ngSubmit)="reinitialiser.emit()">
+    <label>
+      Jeton
+      <input type="text" formControlName="token" autocomplete="one-time-code">
+    </label>
+    <label>
+      Nouveau mot de passe
+      <input type="password" formControlName="motDePasse" autocomplete="new-password">
+    </label>
+    <app-bouton [desactive]="enCours()">Enregistrer</app-bouton>
+  </form>
+  @if (message()) {
+    <p class="ok" role="status">{{ message() }}</p>
+  }
+  @if (erreur()) {
+    <p class="erreur" role="alert">{{ erreur() }}</p>
+  }
+  <p class="liens"><a routerLink="/connexion">Retour à la connexion</a></p>
+</app-carte>

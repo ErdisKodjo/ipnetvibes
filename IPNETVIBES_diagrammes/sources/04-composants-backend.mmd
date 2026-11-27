@@ -1,0 +1,16 @@
+flowchart LR
+  subgraph api [api-ipnetvibes]
+    identity[identity]
+    academic[academic]
+    social[social]
+    messaging[messaging]
+    moderation[moderation]
+    bus[Bus d evenements Spring]
+    notification[notification]
+  end
+  identity --> bus
+  academic --> bus
+  social --> bus
+  messaging --> bus
+  moderation --> bus
+  bus --> notification

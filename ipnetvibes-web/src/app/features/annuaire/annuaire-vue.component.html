@@ -1,0 +1,21 @@
+<h1>Annuaire</h1>
+<form [formGroup]="form()" (ngSubmit)="chercher.emit()" class="recherche">
+  <label>
+    E-mail
+    <input type="email" formControlName="email" placeholder="prenom.nom@ipnet.local" autocomplete="off">
+  </label>
+  <app-bouton>Chercher</app-bouton>
+</form>
+@if (erreur()) {
+  <p class="erreur" role="alert">{{ erreur() }}</p>
+}
+@if (personne(); as personne) {
+  <article>
+    <strong>{{ personne.prenom }} {{ personne.nom }}</strong>
+    <span>{{ personne.role }}</span>
+  </article>
+} @else if (cherche() && !erreur()) {
+  <p>Aucune personne active avec cet e-mail.</p>
+} @else if (!cherche()) {
+  <p>Indiquez l'e-mail d'une personne du campus.</p>
+}

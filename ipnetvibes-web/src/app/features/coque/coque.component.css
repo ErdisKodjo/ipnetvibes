@@ -1,0 +1,98 @@
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 16px;
+  row-gap: 8px;
+  padding: 12px 24px;
+  background: #1F3A5F;
+  color: #fff;
+}
+
+header > span {
+  margin-right: auto;
+}
+
+header > button {
+  order: 3;
+}
+
+nav {
+  order: 4;
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+
+a {
+  color: #fff;
+  text-decoration: none;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+a.actif {
+  color: #F5A623;
+  font-weight: 700;
+}
+
+.pastille {
+  margin-left: 8px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 11px;
+  background: #F5A623;
+  color: #1F3A5F;
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 8px;
+  padding: 0 16px;
+  background: #F5A623;
+  color: #1F3A5F;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.banniere {
+  background: #F5A623;
+  color: #1F3A5F;
+}
+
+.banniere p {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  max-width: 960px;
+  margin: 0;
+  padding: 12px 24px;
+}
+
+.banniere button {
+  margin-left: auto;
+  background: #1F3A5F;
+  color: #fff;
+}
+
+main {
+  padding: 32px 24px;
+  max-width: 960px;
+}
+
+@media print {
+  .banniere {
+    display: none !important;
+  }
+}

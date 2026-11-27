@@ -1,0 +1,28 @@
+<h1>Notifications</h1>
+<p>{{ canal() === 'direct' ? 'En direct' : 'Actualisation toutes les 30 secondes' }}</p>
+@if (profil(); as compte) {
+  <p>{{ compte.prenom }} {{ compte.nom }} · {{ compte.email }} · {{ compte.role }}</p>
+}
+@if (message()) {
+  <p role="status">{{ message() }}</p>
+}
+@if (erreur()) {
+  <p class="erreur" role="alert">{{ erreur() }}</p>
+}
+@if (liste().length === 0) {
+  <p>Aucune notification.</p>
+}
+<ul class="cartes">
+  @for (notification of liste(); track notification.publicId) {
+    <li [class.non-lue]="!notification.lue">
+      <button type="button" (click)="ouvrir.emit(notification)">
+        <strong>{{ notification.titre }}</strong>
+        <span>{{ notification.corps }}</span>
+        <span>{{ notification.creeLe | dateCampus:'dd/MM/yyyy HH:mm' }}@if (!notification.lue) { · Non lue }</span>
+      </button>
+    </li>
+  }
+</ul>
+@if ((page() + 1) * 20 < total()) {
+  <app-bouton type="button" variante="orange" (click)="suite.emit()">Page suivante</app-bouton>
+}

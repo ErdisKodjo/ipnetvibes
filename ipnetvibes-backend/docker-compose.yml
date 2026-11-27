@@ -1,0 +1,70 @@
+services:
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: ipnetvibes
+      POSTGRES_USER: ipnet
+      POSTGRES_PASSWORD: ipnet
+    ports:
+      - "5432:5432"
+    volumes:
+      - ipnetvibes-pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ipnet -d ipnetvibes"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  redis:
+    image: redis:7
+    ports:
+      - "6379:6379"
+
+  minio:
+    image: minio/minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ipnet
+      MINIO_ROOT_PASSWORD: ipnetminio
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - ipnetvibes-minio:/data
+
+  api:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      minio:
+        condition: service_started
+    environment:
+      IPNET_DB_URL: jdbc:postgresql://postgres:5432/ipnetvibes
+      IPNET_DB_USER: ipnet
+      IPNET_DB_PASSWORD: ipnet
+      IPNET_REDIS_HOTE: redis
+      IPNET_REDIS_PORT: 6379
+      IPNET_MINIO_ENDPOINT: http://minio:9000
+      IPNET_MINIO_ACCESS: ipnet
+      IPNET_MINIO_SECRET: ipnetminio
+      IPNET_MINIO_BUCKET: ipnetvibes
+      IPNET_JWT_SECRET: change-me-in-production-32-characters
+      IPNET_CHIFFREMENT_CLE: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+    ports:
+      - "8080:8080"
+
+  web:
+    build:
+      context: ../ipnetvibes-web
+      dockerfile: Dockerfile
+    depends_on:
+      - api
+    ports:
+      - "8088:80"
+
+volumes:
+  ipnetvibes-pg:
+  ipnetvibes-minio:

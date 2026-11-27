@@ -1,0 +1,63 @@
+spring:
+  application:
+    name: ipnetvibes
+  datasource:
+    url: ${IPNET_DB_URL:jdbc:postgresql://localhost:5432/ipnetvibes}
+    username: ${IPNET_DB_USER:ipnet}
+    password: ${IPNET_DB_PASSWORD:ipnet}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  flyway:
+    enabled: true
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 20MB
+
+server:
+  port: ${PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+ipnet:
+  jwt:
+    secret: ${IPNET_JWT_SECRET:dev-only-secret-change-me-32bytes}
+    access-minutes: 15
+    refresh-days: 7
+  security:
+    bcrypt-cost: 12
+    lock-attempts: 5
+    lock-minutes: 15
+    rate-limit: 100
+  admin:
+    email: ${IPNET_ADMIN_EMAIL:admin@ipnet.local}
+    password: ${IPNET_ADMIN_PASSWORD:Admin1234}
+    nom: Admin
+    prenom: IPNET
+  stockage:
+    repertoire: ${IPNET_STOCKAGE:./data/fichiers}
+    cle-chiffrement: ${IPNET_CHIFFREMENT_CLE:}
+  redis:
+    hote: ${IPNET_REDIS_HOTE:}
+    port: ${IPNET_REDIS_PORT:6379}
+  minio:
+    endpoint: ${IPNET_MINIO_ENDPOINT:}
+    access-key: ${IPNET_MINIO_ACCESS:ipnet}
+    secret-key: ${IPNET_MINIO_SECRET:ipnetminio}
+    bucket: ${IPNET_MINIO_BUCKET:ipnetvibes}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

@@ -1,0 +1,175 @@
+IPNETVIBES (boot)
+Arbre de l'implementation, sur le decoupage en couches de code_18112026.txt.
+Paquet racine : com.ipnet.vibes
+
+├── src
+│   ├── main
+│   │   ├── java
+│   │   │   └── com/ipnet/vibes
+│   │   │       ├── IpnetvibesApplication.java          Point de depart
+│   │   │       ├── config                              Configuration generale
+│   │   │       │   ├── WebConfig.java                  origines du client web
+│   │   │       │   ├── OpenApiConfig.java              Swagger / API docs
+│   │   │       │   ├── IpnetProperties.java            jwt, securite, admin, stockage, redis, minio
+│   │   │       │   ├── JwtAuthenticationFilter.java    refuse un jeton revoque
+│   │   │       │   ├── FiltreDebit.java                100 POST /auth par minute et par IP
+│   │   │       │   └── AdaptateursRedis.java           cache, revocation, plafond si Redis est configure
+│   │   │       ├── entity                              Modeles / entites JPA
+│   │   │       │   ├── Utilisateur.java                ACTIF, SUSPENDU, verrou, roles
+│   │   │       │   ├── RoleUtilisateur.java            ETUDIANT, ENSEIGNANT, ADMINISTRATIF, ADMINISTRATEUR, PARENT
+│   │   │       │   ├── StatutCompte.java
+│   │   │       │   ├── Filiere.java
+│   │   │       │   ├── Groupe.java
+│   │   │       │   ├── Invitation.java
+│   │   │       │   ├── JetonRefresh.java
+│   │   │       │   ├── JetonReinitialisation.java
+│   │   │       │   ├── Cours.java
+│   │   │       │   ├── InscriptionCours.java
+│   │   │       │   ├── Chapitre.java
+│   │   │       │   ├── Ressource.java
+│   │   │       │   ├── Devoir.java
+│   │   │       │   ├── Rendu.java                      A_RENDRE, RENDU, EN_RETARD, CORRIGE
+│   │   │       │   ├── Note.java
+│   │   │       │   ├── Seance.java
+│   │   │       │   ├── Quiz.java
+│   │   │       │   ├── Question.java
+│   │   │       │   ├── TentativeQuiz.java
+│   │   │       │   ├── Publication.java                ETABLISSEMENT, FILIERE, GROUPE, PRIVE
+│   │   │       │   ├── Commentaire.java
+│   │   │       │   ├── Reaction.java
+│   │   │       │   ├── MediaPublication.java
+│   │   │       │   ├── Evenement.java                  BROUILLON, PUBLIE, TERMINE
+│   │   │       │   ├── InscriptionEvenement.java
+│   │   │       │   ├── Conversation.java
+│   │   │       │   ├── Participant.java
+│   │   │       │   ├── Message.java
+│   │   │       │   ├── Saisie.java
+│   │   │       │   ├── Notification.java
+│   │   │       │   ├── PreferenceNotification.java
+│   │   │       │   ├── Signalement.java                OUVERT, EN_COURS, TRAITE
+│   │   │       │   ├── Sanction.java
+│   │   │       │   ├── Annonce.java
+│   │   │       │   └── EntreeAudit.java
+│   │   │       ├── repository                          Acces aux donnees, un depot par entite
+│   │   │       │   ├── UtilisateurRepository.java
+│   │   │       │   ├── CoursRepository.java
+│   │   │       │   ├── PublicationRepository.java
+│   │   │       │   ├── ConversationRepository.java
+│   │   │       │   ├── NotificationRepository.java
+│   │   │       │   ├── SignalementRepository.java
+│   │   │       │   └── ...                             les autres *Repository
+│   │   │       ├── service                             Logique metier
+│   │   │       │   ├── interfaces                      contrats appeles par les controleurs
+│   │   │       │   │   ├── SessionService.java
+│   │   │       │   │   ├── InvitationService.java
+│   │   │       │   │   ├── CoursService.java
+│   │   │       │   │   ├── DevoirService.java
+│   │   │       │   │   ├── PublicationService.java
+│   │   │       │   │   ├── ConversationService.java
+│   │   │       │   │   ├── NotificationService.java
+│   │   │       │   │   ├── SignalementService.java
+│   │   │       │   │   ├── StockageFichiers.java
+│   │   │       │   │   ├── Courrier.java
+│   │   │       │   │   ├── CacheLectures.java
+│   │   │       │   │   ├── JetonsRevoques.java
+│   │   │       │   │   ├── LimiteurDebit.java
+│   │   │       │   │   ├── PisteAudit.java
+│   │   │       │   │   ├── StrategieQuestion.java
+│   │   │       │   │   └── CommandeModeration.java
+│   │   │       │   └── impl                            implementations
+│   │   │       │       ├── SessionServiceImpl.java
+│   │   │       │       ├── InvitationServiceImpl.java
+│   │   │       │       ├── CoursServiceImpl.java
+│   │   │       │       ├── DevoirServiceImpl.java
+│   │   │       │       ├── NoteServiceImpl.java
+│   │   │       │       ├── QuizServiceImpl.java
+│   │   │       │       ├── PublicationServiceImpl.java
+│   │   │       │       ├── ConversationServiceImpl.java
+│   │   │       │       ├── NotificationServiceImpl.java
+│   │   │       │       ├── SignalementServiceImpl.java
+│   │   │       │       ├── ImportComptesServiceImpl.java
+│   │   │       │       ├── StockageDisque.java
+│   │   │       │       ├── StockageMinio.java
+│   │   │       │       ├── CourrierSmtp.java
+│   │   │       │       └── ...                         une impl par interface de service
+│   │   │       ├── mapper                              entite ou session vers DTO
+│   │   │       │   ├── SessionMapper.java
+│   │   │       │   ├── CoursMapper.java
+│   │   │       │   ├── DevoirMapper.java
+│   │   │       │   ├── NoteMapper.java
+│   │   │       │   ├── PublicationMapper.java
+│   │   │       │   ├── ConversationMapper.java
+│   │   │       │   ├── NotificationMapper.java
+│   │   │       │   └── SignalementMapper.java
+│   │   │       ├── controller                          Couche API
+│   │   │       │   ├── AuthController.java             /api/v1/auth
+│   │   │       │   ├── ProfilController.java           /moi
+│   │   │       │   ├── ReferentielController.java      filieres, groupes
+│   │   │       │   ├── CoursController.java
+│   │   │       │   ├── DevoirController.java
+│   │   │       │   ├── NoteController.java
+│   │   │       │   ├── QuizController.java
+│   │   │       │   ├── SeanceController.java
+│   │   │       │   ├── PublicationController.java
+│   │   │       │   ├── EvenementController.java
+│   │   │       │   ├── ConversationController.java
+│   │   │       │   ├── NotificationController.java
+│   │   │       │   ├── AdminController.java
+│   │   │       │   ├── SignalementController.java
+│   │   │       │   └── FichierController.java          lien signe
+│   │   │       ├── dto                                 Objets de transfert
+│   │   │       │   ├── request
+│   │   │       │   │   ├── ConnexionRequest.java
+│   │   │       │   │   ├── InscriptionRequest.java
+│   │   │       │   │   ├── InvitationRequest.java
+│   │   │       │   │   ├── CoursRequest.java
+│   │   │       │   │   ├── DevoirRequest.java
+│   │   │       │   │   ├── PublicationRequest.java
+│   │   │       │   │   ├── ConversationRequest.java
+│   │   │       │   │   ├── AnnonceRequest.java
+│   │   │       │   │   └── ...
+│   │   │       │   └── response
+│   │   │       │       ├── SessionResponse.java
+│   │   │       │       ├── ProfilResponse.java
+│   │   │       │       ├── CoursResponse.java
+│   │   │       │       ├── DevoirResponse.java
+│   │   │       │       ├── PublicationResponse.java
+│   │   │       │       ├── PageResponse.java
+│   │   │       │       └── ...
+│   │   │       ├── exception                           Gestion des exceptions
+│   │   │       │   ├── ApiException.java               code, message, statut HTTP
+│   │   │       │   ├── ApiError.java                   JSON renvoye au client
+│   │   │       │   └── GlobalExceptionHandler.java
+│   │   │       └── utils                               Utilitaires
+│   │   │           ├── JwtService.java                 access token 15 minutes
+│   │   │           ├── TokenHasher.java                refresh opaque, SHA-256
+│   │   │           ├── ChiffrementFichiers.java        AES-256-GCM des devoirs
+│   │   │           └── SignatureFichier.java           lien HMAC 10 minutes
+│   │   └── resources
+│   │       ├── application.yml
+│   │       └── db/migration
+│   │           ├── V1__identite.sql
+│   │           ├── V2__academique.sql
+│   │           ├── V3__social_notification.sql
+│   │           ├── V4__messagerie.sql
+│   │           └── V5__moderation.sql
+│   └── test
+│       └── java/com/ipnet/vibes
+│           ├── identity/AuthIntegrationTest.java
+│           ├── academic/LmsIntegrationTest.java
+│           ├── social/SocialIntegrationTest.java
+│           ├── messaging/MessagerieIntegrationTest.java
+│           ├── moderation/ModerationIntegrationTest.java
+│           └── shared                                 revocation, plafond, migration PostgreSQL
+└── pom.xml                                            Spring Boot 3.5.6, Java 21
+
+
+Sens des appels : controller -> service (interface) -> repository
+                  controller -> mapper -> dto.response
+                  service -> entity
+L'entite JPA ne sort pas du controleur : le mapper construit le record de reponse.
+Les services se prevennent par evenement Spring (DevoirRendu, NotePubliee, MessageRecu, annonce).
+Le listener de notification tourne apres le commit.
+
+Sans IPNET_REDIS_HOTE, le cache, la revocation et le plafond sont les classes *Memoire.
+Sans IPNET_MINIO_ENDPOINT, les fichiers passent par StockageDisque.

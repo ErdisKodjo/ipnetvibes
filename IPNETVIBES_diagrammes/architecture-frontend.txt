@@ -1,0 +1,200 @@
+IPNETVIBES — ARCHITECTURE FRONTEND
+Version de conception V1 — 18/11/2026
+Deux clients, un contrat : l'API /api/v1.
+Le web couvre tous les modules. Le mobile couvre les parcours quotidiens et un mode hors ligne partiel.
+
+
+1. PRINCIPE COMMUN
+
+  Aucune regle metier dupliquee entre Angular et Flutter.
+  Les deux clients envoient le JWT, rafraichissent le jeton sur 401, et affichent les erreurs renvoyees par l'API.
+  Les ecrans suivent le design system : bleu institut #1F3A5F, orange #F5A623, Inter ou Roboto, Material.
+  Contraste WCAG 2.1 AA (ratio au moins 4,5:1), texte au moins 14 px sur le web et 16 sp sur mobile.
+  Cible de largeur : lisible jusqu'a 360 px, sans defilement horizontal.
+  Le mode sombre reste optionnel en V1.
+
+
+2. WEB — ANGULAR 17
+
+2.1 Forme de l'application
+
+  SPA Angular 17, composants standalone, TypeScript 5.
+  Angular Material pour les boutons, tables, dialogues, formulaires et snackbars.
+  Build de production AOT, servi en fichiers statiques par Nginx.
+  Chargement differe par domaine, pour garder le premier ecran sous 3 secondes.
+
+2.2 Arborescence
+
+  src/app
+    core
+      auth            jeton, session, interceptors
+      guards          AuthGuard, RoleGuard
+      http            client API, gestion des erreurs
+      layout          coque : barre, navigation, banniere d'annonce
+    shared
+      ui              bouton, carte, table triee, formulaire, filtre, carte de publication
+      models          DTO miroir de l'API, sans logique
+    features
+      auth            connexion, invitation, mot de passe oublie
+      profile         profil, confidentialite, preferences de notification
+      directory       annuaire
+      academic        cours, devoirs, notes, emploi du temps, quiz
+      social          fil, publication, evenements
+      messaging       liste des conversations et conversation
+      notifications   centre de notifications
+      admin           utilisateurs, import CSV, moderation, parametrage, annonces, audit
+    app.routes.ts
+
+  Chaque feature expose ses routes et n'est chargee qu'a l'entree dans le domaine.
+
+2.3 Couches d'un ecran
+
+  Composant intelligent   charge les donnees, appelle le service du domaine, gere l'etat
+  Composant de presentation   recoit des entrees et emet des sorties, sans appel HTTP
+  Service de domaine      AuthService, AcademicService, SocialService, MessagingService, AdminService
+  Etat                    Signals pour l'etat local, RxJS pour les flux HTTP
+  Strategie de detection  OnPush
+  Formulaires             Reactive Forms (cours, devoir, quiz, profil, import CSV)
+
+  Le composant de presentation n'injecte pas de service HTTP.
+
+2.4 Navigation et droits
+
+  Routes publiques : connexion, acceptation d'invitation, mot de passe oublie.
+  Routes authentifiees : le reste.
+  RoleGuard :
+    etudiant et enseignant  social, academique, messagerie
+    enseignant              creation de cours, devoirs, notes, appel
+    administratif           comptes, parametrage, annonces
+    administrateur          moderation, audit, statistiques
+    parent                  emploi du temps et notes en lecture seule
+  Une route refusee renvoie vers l'accueil du role, avec un message explicite.
+
+2.5 Acces a l'API
+
+  Un interceptateur ajoute Authorization: Bearer.
+  Sur 401, un seul rafraichissement du refresh token, puis reprise de la requete.
+  Second 401 : purge de la session et retour a la connexion.
+  Les erreurs 400, 403, 409 et 422 deviennent un message dans un snackbar.
+  Un indicateur de chargement couvre les ecritures.
+  Les listes utilisent la pagination de l'API. Le fil deroule la page suivante au scroll.
+
+2.6 Ecrans V1, par domaine
+
+  Transverse   connexion, invitation, mot de passe, profil, annuaire, parametres, notifications
+  Social       fil, creation et detail de publication, evenements
+  Academique   cours et chapitres, devoirs et depot, notes et bulletin PDF, emploi du temps semaine, quiz
+  Messagerie   liste et conversation, indicateur de saisie et de lecture
+  Admin        utilisateurs, import CSV et rapport d'erreurs, file de moderation,
+               parametrage de l'etablissement, annonces, journal d'audit
+
+  Stories, clubs, sondages, groupes, forum, absences et tableau de bord statistique
+  s'ajoutent dans les memes features si la velocite le permet. Ils ne creent pas une nouvelle application.
+
+2.7 Temps reel cote web
+
+  Messagerie et notifications in-app : WebSocket ou SSE, meme contrat que le mobile.
+  Reconnexion automatique avec reprise sur le dernier message connu.
+  Si le canal temps reel echoue, repli vers un rafraichissement periodique court.
+
+2.8 Tests web
+
+  Jasmine et Karma pour les services et les composants intelligents.
+  Cypress pour les parcours Must : invitation, depot de devoir, publication de note, signalement, import CSV.
+  Lighthouse : performance au moins 80, accessibilite au moins 90.
+  axe DevTools sur les ecrans Must avant les jalons J4 et J6.
+
+
+3. MOBILE — FLUTTER 3
+
+3.1 Forme de l'application
+
+  Une base de code Dart 3 pour Android 8 et iOS 13.
+  Clean Architecture par feature.
+  Riverpod 2 pour l'etat et l'injection.
+  go_router pour la navigation et les liens issus des notifications.
+  Distribution : TestFlight et Google Play au jalon J5, APK interne en repli.
+
+3.2 Arborescence
+
+  lib
+    core
+      network         Dio, interceptateur JWT, retry
+      storage         flutter_secure_storage pour le jeton, Hive pour le cache
+      router          go_router, gardes de session
+      theme           couleurs institut, composants Material
+    features
+      auth
+        presentation  ecrans et providers
+        domain        cas d'usage et entites
+        data          client API et DTO
+      academic
+      social
+      messaging
+      notifications
+      profile
+    shared
+      widgets         carte, bouton, champ, etat vide, erreur
+
+  Sens des dependances : presentation -> domain <- data.
+  Le domaine Flutter ne depend ni de Dio ni de Hive.
+
+3.3 Navigation
+
+  Barre basse a cinq onglets :
+    Accueil          fil et annonces
+    Academique       emploi du temps du jour, devoirs, notes, cours
+    Messagerie
+    Notifications
+    Profil
+  L'administration complete reste sur le web. Le mobile n'embarque qu'une consultation legere des annonces.
+
+3.4 Reseau, session, hors ligne
+
+  Dio ajoute le JWT et rafraichit le jeton comme le web.
+  Le jeton est stocke dans le Keychain iOS ou le Keystore Android.
+  Hive conserve, pour une consultation sans reseau :
+    l'emploi du temps de la semaine
+    les cours et ressources deja telecharges
+  A la reconnexion, le cache est rapproche de l'API.
+  Les depots de devoir et les publications exigent le reseau. L'ecran l'indique clairement.
+  Les images passees par l'API sont deja compressees.
+
+3.5 Medias et notifications
+
+  image_picker et file_picker pour une publication ou un rendu.
+  FCM plus flutter_local_notifications.
+  Un appui sur une notification ouvre l'ecran cible : devoir, note, conversation, evenement.
+  Les preferences de canal choisies dans le profil sont celles de l'API. Le telephone ne decide pas du digest.
+
+3.6 Ecrans V1
+
+  Auth         invitation, connexion, mot de passe
+  Academique   emploi du temps jour et semaine, devoirs a rendre, notes, cours hors ligne, quiz
+  Social       fil en defilement continu, publication photo, evenements
+  Messagerie   conversations et envoi
+  Profil       identite, preferences, deconnexion
+
+3.7 Tests mobile
+
+  flutter_test pour les cas d'usage et les widgets.
+  integration_test, et Firebase Test Lab si le budget le permet, pour connexion, emploi du temps, depot et notification.
+  Zones tactiles d'au moins 44 pt.
+
+
+4. CONTRAT PARTAGE PAR LES DEUX CLIENTS
+
+  Base URL configurable par environnement (dev, staging, preproduction, production).
+  Ressources et codes d'erreur identiques.
+  Dates en ISO-8601, fuseau de l'etablissement affiche cote client.
+  Fichiers ouverts par URL signee, jamais par un chemin disque.
+  Pagination : le client demande page et size, et affiche la page suivante sans recharger tout l'historique.
+  Le client envoie l'identifiant de correlation rendu par l'API lorsqu'il est present, pour le support.
+
+Parcours qui doivent se comporter de la meme facon sur les deux clients :
+  accepter une invitation et ouvrir une session
+  voir l'emploi du temps et recevoir le rappel de seance
+  deposer un devoir avant la limite et voir le refus apres la limite
+  lire une note seulement apres sa publication
+  recevoir un message et son accuse de lecture
+  ouvrir une notification vers le contenu concerne

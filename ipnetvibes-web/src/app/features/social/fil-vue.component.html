@@ -1,0 +1,122 @@
+<h1>Fil</h1>
+@if (stories().length > 0) {
+  <ul class="stories">
+    @for (story of stories(); track story.publicId) {
+      <li>
+        <strong>{{ story.prenom }} {{ story.nom }}</strong>
+        <p>{{ story.texte }}</p>
+        <span>Jusqu'au {{ story.expireLe | dateCampus:'dd/MM/yyyy HH:mm' }}</span>
+      </li>
+    }
+  </ul>
+}
+<form [formGroup]="storyForm()" (ngSubmit)="publierStory.emit()" class="composer">
+  <label>Story <input formControlName="texte"></label>
+  <label>Visible jusqu'au <input type="datetime-local" formControlName="expireLe"></label>
+  <app-bouton>Publier la story</app-bouton>
+</form>
+<form [formGroup]="form()" (ngSubmit)="publier.emit()" class="composer">
+  <label>
+    Publication
+    <textarea formControlName="texte" rows="3"></textarea>
+  </label>
+  <label>
+    Visibilité
+    <select formControlName="visibilite">
+      <option value="ETABLISSEMENT">Établissement</option>
+      <option value="FILIERE">Filière</option>
+      <option value="GROUPE">Groupe</option>
+      <option value="PRIVE">Privé</option>
+    </select>
+  </label>
+  <label>Image ou fichier <input type="file" (change)="choisirFichier.emit($event)"></label>
+  <label class="ligne"><input type="checkbox" formControlName="avecSondage"> Ajouter un sondage</label>
+  @if (avecSondage()) {
+    <label>Question <input formControlName="question"></label>
+    <label>Choix 1 <input formControlName="option1"></label>
+    <label>Choix 2 <input formControlName="option2"></label>
+    <label>Clôture <input type="datetime-local" formControlName="cloture"></label>
+  }
+  <app-bouton>Publier</app-bouton>
+</form>
+@if (message()) {
+  <p role="status">{{ message() }}</p>
+}
+@if (erreur()) {
+  <p class="erreur" role="alert">{{ erreur() }}</p>
+}
+@if (publications().length === 0) {
+  <p>Le fil est vide.</p>
+}
+<ul class="cartes">
+  @for (publication of publications(); track publication.publicId) {
+    <li>
+      <p>{{ publication.texte }}</p>
+      @if (sondageDe(publication.publicId); as sondage) {
+        <section class="sondage">
+          <strong>{{ sondage.question }}</strong>
+          <span>{{ sondage.ouvert ? 'Ouvert jusqu\'au' : 'Clos le' }} {{ sondage.cloture | dateCampus:'dd/MM/yyyy HH:mm' }}</span>
+          @for (option of sondage.options; track option.publicId) {
+            <button type="button" [class.choisi]="sondage.choix === option.publicId" [disabled]="!sondage.ouvert" (click)="voter.emit({ publication, optionId: option.publicId })">
+              {{ option.libelle }} · {{ option.voix }}
+            </button>
+          }
+        </section>
+      }
+      @for (media of fichiers(publication.publicId); track media.publicId) {
+        @if (apercus()[media.publicId]; as apercu) {
+          <img [src]="apercu" [alt]="media.nomFichier">
+        } @else {
+          <app-bouton type="button" (click)="ouvrirMedia.emit(media)">{{ media.nomFichier }}</app-bouton>
+        }
+      }
+      <span>{{ publication.visibilite }} · {{ publication.creeLe | dateCampus:'dd/MM/yyyy HH:mm' }}</span>
+      <div class="actions">
+        <app-bouton type="button" (click)="reagir.emit({ publication, type: 'AIME' })">J'aime</app-bouton>
+        <app-bouton type="button" (click)="reagir.emit({ publication, type: 'BRAVO' })">Bravo</app-bouton>
+        <app-bouton type="button" (click)="reagir.emit({ publication, type: 'SOUTIEN' })">Soutien</app-bouton>
+        <app-bouton type="button" (click)="retirer.emit(publication)">Retirer</app-bouton>
+        <app-bouton type="button" (click)="voir.emit(publication)">Commentaires</app-bouton>
+        <app-bouton type="button" (click)="ouvrirSignalement.emit(publication)">Signaler</app-bouton>
+      </div>
+      @if (publication.auteurId === moi()) {
+        <label>
+          Ajouter un fichier
+          <input type="file" (change)="joindre.emit({ publication, evenement: $event })">
+        </label>
+      }
+      @if (signale() === publication.publicId) {
+        <form [formGroup]="motif()" (ngSubmit)="signaler.emit(publication)">
+          <input formControlName="texte" placeholder="Motif">
+          <app-bouton>Envoyer le signalement</app-bouton>
+        </form>
+      }
+      @if (ouvert() === publication.publicId) {
+        <ul>
+          @for (commentaire of commentaires()[publication.publicId]; track commentaire.publicId) {
+            <li [class.reponse]="commentaire.parentId">
+              {{ commentaire.texte }}
+              @if (!commentaire.parentId) {
+                <app-bouton type="button" (click)="preparerReponse.emit(commentaire)">Répondre</app-bouton>
+              }
+              <app-bouton type="button" (click)="ouvrirSignalementCommentaire.emit(commentaire)">Signaler</app-bouton>
+              @if (signaleCommentaire() === commentaire.publicId) {
+                <form [formGroup]="motif()" (ngSubmit)="signalerCommentaire.emit(commentaire)">
+                  <input formControlName="texte" placeholder="Motif">
+                  <app-bouton>Envoyer le signalement</app-bouton>
+                </form>
+              }
+            </li>
+          }
+        </ul>
+        <form [formGroup]="reponse()" (ngSubmit)="commenter.emit(publication)">
+          <input formControlName="texte" [placeholder]="repondA() ? 'Votre réponse' : 'Votre commentaire'">
+          <app-bouton>Envoyer</app-bouton>
+        </form>
+      }
+    </li>
+  }
+</ul>
+@if ((page() + 1) * 10 < total()) {
+  <p #sentinelle class="suite">Chargement de la suite…</p>
+}

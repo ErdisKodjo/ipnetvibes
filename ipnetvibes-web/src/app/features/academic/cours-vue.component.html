@@ -1,0 +1,38 @@
+<h1>Cours</h1>
+@if (message()) {
+  <p role="status">{{ message() }}</p>
+}
+@if (erreur()) {
+  <p class="erreur" role="alert">{{ erreur() }}</p>
+}
+@if (enseignant()) {
+  <form [formGroup]="form()" (ngSubmit)="creer.emit()" class="composer">
+    <label>Nom <input formControlName="nom"></label>
+    <label>Code <input formControlName="code"></label>
+    <label>Année <input formControlName="annee"></label>
+    <label>
+      Filière
+      <select formControlName="filiereId">
+        <option value="">Choisir</option>
+        @for (filiere of filieres(); track filiere.publicId) {
+          <option [value]="filiere.publicId">{{ filiere.nom }}</option>
+        }
+      </select>
+    </label>
+    <app-bouton>Créer le cours</app-bouton>
+  </form>
+}
+@if (liste().length === 0) {
+  <p>Aucun cours pour ce compte.</p>
+} @else {
+  <ul class="cartes">
+    @for (cours of liste(); track cours.publicId) {
+      <li>
+        <a [routerLink]="['/cours', cours.publicId]">
+          <strong>{{ cours.nom }}</strong>
+          <span>{{ cours.code }} · {{ cours.annee }}</span>
+        </a>
+      </li>
+    }
+  </ul>
+}
