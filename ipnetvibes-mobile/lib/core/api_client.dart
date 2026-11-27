@@ -4,6 +4,8 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'cache_local.dart';
+
 /// URL de l'API — à adapter par environnement (staging / production).
 const String kApiBaseUrl = String.fromEnvironment(
   'IPNET_API_URL',
@@ -33,10 +35,27 @@ class Session {
 class ApiClient {
   final http.Client _http = http.Client();
   Session? _session;
-  Timer? _expiration;
+  String? _utilisateurId; // publicId du profil, chargé à la demande via GET /moi
 
   bool get estConnecte => _session != null;
   String? get role => _session?.role;
+
+  /// Identifiant public de l'utilisateur connecté, pour distinguer ses
+  /// propres publications et messages de ceux des autres membres.
+  String? get utilisateurId => _utilisateurId;
+
+  /// Charge (une seule fois) le profil de la session via `GET /moi`.
+  Future<String?> chargerProfil() async {
+    if (_utilisateurId != null) return _utilisateurId;
+    try {
+      final profil = await get('moi') as Map<String, dynamic>;
+      _utilisateurId = profil['publicId'] as String?;
+    } catch (_) {
+      // Hors ligne ou jeton expiré : l'identifiant restera inconnu,
+      // les écrans afficheront « Membre du campus ».
+    }
+    return _utilisateurId;
+  }
 
   Future<bool> aUneSession() async {
     await _restaurer();
@@ -59,6 +78,10 @@ class ApiClient {
       } catch (_) {}
     }
     _session = null;
+    _utilisateurId = null;
+    // Le cache contient des données de la session : ne pas les laisser
+    // sur un appareil partagé (confidentialité, COM-006).
+    await CacheLocal().effacer();
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove('ipnet.session');
   }

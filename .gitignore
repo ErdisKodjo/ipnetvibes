@@ -31,3 +31,7 @@ Thumbs.db
 # Fichiers temporaires (brouillons bureautiques)
 ~$*
 .~lock.*
+
+# Artefacts de build Flutter
+ipnetvibes-mobile/.dart_tool/
+ipnetvibes-mobile/build/

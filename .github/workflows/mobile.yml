@@ -11,7 +11,7 @@ on:
 
 jobs:
   analyze:
-    name: Analyse statique Flutter
+    name: Analyse statique et tests Flutter
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -29,3 +29,6 @@ jobs:
 
       - name: Analyse
         run: flutter analyze
+
+      - name: Tests unitaires
+        run: flutter test

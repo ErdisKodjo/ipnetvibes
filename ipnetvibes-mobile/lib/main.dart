@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-import 'api_client.dart';
+import 'core/api_client.dart';
 import 'ecrans/connexion_ecran.dart';
 import 'ecrans/navigation_ecran.dart';
 
