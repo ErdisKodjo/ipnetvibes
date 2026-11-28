@@ -26,6 +26,8 @@ export class FilVueComponent {
   readonly suiteDisponible = input(false);
   /** A6 — hashtag actif filtrant le fil. */
   readonly hashtagActif = input('');
+  /** A17 — un brouillon local a été restauré dans le compositeur. */
+  readonly brouillonRestaure = input(false);
   readonly moi = input('');
   readonly erreur = input('');
   readonly message = input('');
@@ -59,6 +61,8 @@ export class FilVueComponent {
   readonly retirerHashtag = output<void>();
   /** A6 — filtrer le fil par un hashtag cliqué. */
   readonly filtrerHashtag = output<string>();
+  /** A17 — abandonner le brouillon local du compositeur. */
+  readonly abandonnerBrouillon = output<void>();
   /** A5 — ouvrir le formulaire de correction / enregistrer la correction. */
   readonly editer = output<Publication>();
   readonly enregistrer = output<Publication>();

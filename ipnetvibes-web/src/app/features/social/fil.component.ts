@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { forkJoin, of } from 'rxjs';
 import { catchError, map, switchMap } from 'rxjs/operators';
 import { Commentaire, Media, Publication, SocialService, Sondage, Story } from '../../core/social.service';
@@ -67,12 +68,60 @@ export class FilComponent {
     texte: ['', Validators.required]
   });
 
+  /** A17 — clé du brouillon local du compositeur, propre à ce navigateur. */
+  private static readonly CLE_BROUILLON = 'ipnet.brouillon';
+  /** A17 — le brouillon restauré s'affiche dans le compositeur. */
+  readonly brouillonRestaure = signal(false);
+
   constructor() {
     const destruction = inject(DestroyRef);
     destruction.onDestroy(() => this.liberer());
     this.session.profil().subscribe({ next: profil => this.moi.set(profil.publicId) });
+    this.restaurerBrouillon();
+    // A17 — chaque frappe du compositeur est sauvegardée localement :
+    // une publication interrompue se reprend au retour.
+    this.form.valueChanges
+      .pipe(takeUntilDestroyed(destruction))
+      .subscribe(() => this.sauverBrouillon());
     this.chargerStories();
     this.charger();
+  }
+
+  /** A17 — mémorise le compositeur en cours dans le navigateur. */
+  private sauverBrouillon(): void {
+    const valeur = this.form.getRawValue();
+    try {
+      localStorage.setItem(FilComponent.CLE_BROUILLON, JSON.stringify(valeur));
+    } catch {
+      // Stockage plein ou refusé : le brouillon est un confort, jamais bloquant.
+    }
+  }
+
+  /** A17 — restitue le brouillon au retour sur le fil, s'il y en a un. */
+  private restaurerBrouillon(): void {
+    try {
+      const brut = localStorage.getItem(FilComponent.CLE_BROUILLON);
+      if (!brut) {
+        return;
+      }
+      const valeur = JSON.parse(brut) as Partial<{
+        texte: string; visibilite: string; avecSondage: boolean;
+        question: string; option1: string; option2: string; cloture: string;
+      }>;
+      if (valeur.texte && String(valeur.texte).trim()) {
+        this.form.patchValue(valeur);
+        this.brouillonRestaure.set(true);
+      }
+    } catch {
+      localStorage.removeItem(FilComponent.CLE_BROUILLON);
+    }
+  }
+
+  /** A17 — abandonne le brouillon (bouton « Effacer » du compositeur). */
+  abandonnerBrouillon(): void {
+    localStorage.removeItem(FilComponent.CLE_BROUILLON);
+    this.brouillonRestaure.set(false);
+    this.form.reset({ texte: '', visibilite: 'ETABLISSEMENT', avecSondage: false, question: '', option1: '', option2: '', cloture: '' });
   }
 
   publierStory(): void {
@@ -111,6 +160,9 @@ export class FilComponent {
       next: publication => {
         const suite = () => {
           this.form.reset({ texte: '', visibilite: 'ETABLISSEMENT', avecSondage: false, question: '', option1: '', option2: '', cloture: '' });
+          // A17 — publié : le brouillon local ne sert plus.
+          localStorage.removeItem(FilComponent.CLE_BROUILLON);
+          this.brouillonRestaure.set(false);
           this.fichier = null;
           this.publications.set([]);
           this.curseurDate.set(null);
@@ -388,10 +440,15 @@ export class FilComponent {
   }
 
   private apercu(media: Media): void {
-    this.social.contenuMedia(media.publicId).subscribe({
-      next: blob => {
-        const url = URL.createObjectURL(blob);
-        this.apercus.update(actuel => ({ ...actuel, [media.publicId]: url }));
+    // A7 — le fil affiche la miniature ; l'original ne part qu'au clic.
+    this.social.miniatureMedia(media.publicId).subscribe({
+      next: blob => this.apercus.update(actuel => ({ ...actuel, [media.publicId]: URL.createObjectURL(blob) })),
+      error: () => {
+        // Pas de miniature (non-image ou plus étroit que 640 px) :
+        // l'original sert d'aperçu.
+        this.social.contenuMedia(media.publicId).subscribe({
+          next: blob => this.apercus.update(actuel => ({ ...actuel, [media.publicId]: URL.createObjectURL(blob) }))
+        });
       }
     });
   }

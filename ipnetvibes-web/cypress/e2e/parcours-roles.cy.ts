@@ -365,3 +365,31 @@ describe('vague 3 — hashtags, curseur, anonymisation', () => {
     cy.contains('est anonymisé');
   });
 });
+
+describe('vague 4 — brouillon local du compositeur (A17)', () => {
+  it('reprend un brouillon laissé dans le compositeur après un rechargement', () => {
+    cy.intercept('GET', '**/api/v1/moi', {
+      publicId: 'moi-1', email: 'awa@ipnet.local', nom: 'Diallo', prenom: 'Awa',
+      role: 'ETUDIANT', filiereId: 'filiere-1'
+    });
+    cy.intercept('GET', '**/stories', []);
+    cy.intercept('GET', /\/fil\/curseur/, {
+      contenu: [], curseurDate: null, curseurId: null, suite: false
+    });
+
+    // L'étudiant commence à écrire puis quitte la page.
+    ouvrir('ETUDIANT', '/fil');
+    cy.contains('label', 'Publication').find('textarea').type('Mon brouillon de billet pour le club robotique');
+    cy.reload();
+
+    // Au retour, le brouillon est restauré et signalé.
+    cy.contains('label', 'Publication').find('textarea').should('have.value', 'Mon brouillon de billet pour le club robotique');
+    cy.contains('Brouillon repris là où vous l\'aviez laissé');
+
+    // « Effacer » vide le compositeur et le brouillon.
+    cy.contains('button', 'Effacer').click();
+    cy.contains('label', 'Publication').find('textarea').should('have.value', '');
+    cy.reload();
+    cy.contains('label', 'Publication').find('textarea').should('have.value', '');
+  });
+});

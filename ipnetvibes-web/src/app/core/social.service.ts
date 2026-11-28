@@ -192,6 +192,14 @@ export class SocialService {
     return this.http.get(`${environment.apiUrl}/medias/${id}`, { responseType: 'blob' });
   }
 
+  /**
+   * A7 — miniature du média (640 px) pour le fil : le navigateur ne
+   * télécharge plus l'original en pleine taille au défilement.
+   */
+  miniatureMedia(id: string): Observable<Blob> {
+    return this.http.get(`${environment.apiUrl}/medias/${id}/miniature`, { responseType: 'blob' });
+  }
+
   signaler(id: string, motif: string): Observable<unknown> {
     return this.http.post(`${environment.apiUrl}/signalements`, { cibleType: 'PUBLICATION', cibleId: id, motif });
   }

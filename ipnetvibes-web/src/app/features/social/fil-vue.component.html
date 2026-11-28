@@ -16,6 +16,12 @@
   <app-bouton>Publier la story</app-bouton>
 </form>
 <form [formGroup]="form()" (ngSubmit)="publier.emit()" class="composer">
+  @if (brouillonRestaure()) {
+    <p role="status" class="brouillon">
+      Brouillon repris là où vous l'aviez laissé.
+      <app-bouton type="button" (click)="abandonnerBrouillon.emit()">Effacer</app-bouton>
+    </p>
+  }
   <label>
     Publication
     <textarea formControlName="texte" rows="3"></textarea>
@@ -75,7 +81,9 @@
       }
       @for (media of fichiers(publication.publicId); track media.publicId) {
         @if (apercus()[media.publicId]; as apercu) {
-          <img [src]="apercu" [alt]="media.nomFichier">
+          <!-- A7 — chargement différé : l'image ne part que quand elle
+               entre dans le champ de vision, et c'est une miniature. -->
+          <img [src]="apercu" [alt]="media.nomFichier" loading="lazy" decoding="async">
         } @else {
           <app-bouton type="button" (click)="ouvrirMedia.emit(media)">{{ media.nomFichier }}</app-bouton>
         }

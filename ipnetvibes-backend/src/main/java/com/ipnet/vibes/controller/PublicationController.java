@@ -153,6 +153,19 @@ public class PublicationController {
                 .body(publications.contenu(media));
     }
 
+    /**
+     * A7 — miniature du média (640 px de large) : le fil ne charge plus
+     * les originaux ; l'original ne part qu'à l'ouverture explicite.
+     */
+    @GetMapping("/medias/{id}/miniature")
+    public ResponseEntity<byte[]> miniature(@PathVariable UUID id) {
+        var media = publications.media(id);
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CACHE_CONTROL, "private, max-age=86400")
+                .contentType(MediaType.parseMediaType("image/jpeg"))
+                .body(publications.miniature(media));
+    }
+
     private void exigerPage(int page, int size) {
         if (page < 0 || size < 1 || size > 50) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "PAGE_INVALIDE", "page commence à 0 et size est entre 1 et 50");

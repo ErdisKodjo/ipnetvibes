@@ -37,6 +37,9 @@ public interface PublicationService {
     Reaction reagir(UUID publicationId, TypeReaction type);
     void retirerReaction(UUID publicationId);
     MediaPublication joindre(UUID publicationId, String nom, String typeMime, byte[] contenu);
+
+    /** A7 — contenu de la miniature du média (640 px), ou MINIATURE_ABSENTE. */
+    byte[] miniature(MediaPublication media);
     List<MediaPublication> medias(UUID publicationId);
     MediaPublication media(UUID mediaId);
     byte[] contenu(MediaPublication media);

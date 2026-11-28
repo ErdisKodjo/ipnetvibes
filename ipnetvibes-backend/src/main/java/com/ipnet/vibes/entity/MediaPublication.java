@@ -22,14 +22,23 @@ public class MediaPublication extends BaseEntity {
     @Column(name = "type_mime", nullable = false, length = 80)
     private String typeMime;
 
+    /** A7 — clé de la miniature (640 px de large) ; null pour un non-image. */
+    @Column(name = "cle_miniature", length = 400)
+    private String cleMiniature;
+
     protected MediaPublication() {
     }
 
     public MediaPublication(UUID publicationId, String nomFichier, String cleStockage, String typeMime) {
+        this(publicationId, nomFichier, cleStockage, typeMime, null);
+    }
+
+    public MediaPublication(UUID publicationId, String nomFichier, String cleStockage, String typeMime, String cleMiniature) {
         this.publicationId = publicationId;
         this.nomFichier = nomFichier;
         this.cleStockage = cleStockage;
         this.typeMime = typeMime;
+        this.cleMiniature = cleMiniature;
     }
 
 
@@ -47,5 +56,9 @@ public class MediaPublication extends BaseEntity {
 
     public String getTypeMime() {
         return typeMime;
+    }
+
+    public String getCleMiniature() {
+        return cleMiniature;
     }
 }

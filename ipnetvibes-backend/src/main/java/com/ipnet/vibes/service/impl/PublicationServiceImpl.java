@@ -58,12 +58,14 @@ public class PublicationServiceImpl implements PublicationService {
     private final ObjectMapper json;
     private final MentionService mentions;
     private final com.ipnet.vibes.service.interfaces.NotificationService notifications;
+    private final MiniatureService miniatures;
 
     public PublicationServiceImpl(PublicationRepository publications, ClubRepository clubs, MembreClubRepository membresClub,
                               CommentaireRepository commentaires, ReactionRepository reactions, MediaPublicationRepository medias, Acteur acteur,
                               StockageFichiers stockage, ApplicationEventPublisher events, Clock clock,
                               CacheLectures cache, ObjectMapper json, MentionService mentions,
-                              com.ipnet.vibes.service.interfaces.NotificationService notifications) {
+                              com.ipnet.vibes.service.interfaces.NotificationService notifications,
+                              MiniatureService miniatures) {
         this.publications = publications;
         this.clubs = clubs;
         this.membresClub = membresClub;
@@ -78,6 +80,7 @@ public class PublicationServiceImpl implements PublicationService {
         this.json = json;
         this.mentions = mentions;
         this.notifications = notifications;
+        this.miniatures = miniatures;
     }
 
     @Transactional
@@ -312,8 +315,20 @@ public class PublicationServiceImpl implements PublicationService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "FICHIER_REFUSE", "Le fichier est vide ou dépasse 20 Mo");
         }
         String cle = stockage.deposer("publications/" + publicationId, nom, contenu);
+        // A7 — miniature 640 px pour le fil : l'original ne part qu'à la demande.
+        String cleMiniature = null;
+        if (miniatures.estUneImage(typeMime)) {
+            byte[] reduite = miniatures.miniature(contenu);
+            if (reduite != null) {
+                cleMiniature = stockage.deposer("miniatures/" + publicationId,
+                        "miniature-" + nom, reduite);
+            } else {
+                miniatures.signalerEchec(nom);
+            }
+        }
         return medias.save(new MediaPublication(publicationId, nom, cle,
-                typeMime == null || typeMime.isBlank() ? "application/octet-stream" : typeMime));
+                typeMime == null || typeMime.isBlank() ? "application/octet-stream" : typeMime,
+                cleMiniature));
     }
 
     @Transactional(readOnly = true)
@@ -332,6 +347,17 @@ public class PublicationServiceImpl implements PublicationService {
 
     public byte[] contenu(MediaPublication media) {
         return stockage.lire(media.getCleStockage());
+    }
+
+    /**
+     * A7 — contenu de la miniature du média ; lève MINIATURE_ABSENTE
+     * si le média n'en a pas (non-image ou déjà plus étroit que 640 px).
+     */
+    public byte[] miniature(MediaPublication media) {
+        if (media.getCleMiniature() == null) {
+            throw MiniatureService.pasDeMiniature();
+        }
+        return stockage.lire(media.getCleMiniature());
     }
 
     public Publication exigerLecture(UUID publicationId) {
