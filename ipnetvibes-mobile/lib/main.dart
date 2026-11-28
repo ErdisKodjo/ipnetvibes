@@ -29,19 +29,23 @@ class IpnetvibesApp extends StatelessWidget {
     );
   }
 
-  /// Thème Material aux couleurs de la charte IPNETVIBES
-  /// (marine #1F3A5F, orange #F5A623), aligné avec le web.
+  /// Thème Material aux couleurs de la charte iPNet / JPOPE
+  /// (bleu royal #1F4E9E, navy #1A2A5E, rouge bordeaux #8B1A1A, or #F5C518),
+  /// aligné avec le web et les sites iPNet.
   ThemeData _themeIpnetvibes() {
-    const marine = Color(0xFF1F3A5F);
-    const orange = Color(0xFFF5A623);
+    const bleu = Color(0xFF1F4E9E);
+    const navy = Color(0xFF1A2A5E);
+    const rouge = Color(0xFF8B1A1A);
+    const or = Color(0xFFF5C518);
     return ThemeData(
       useMaterial3: true,
       colorScheme: ColorScheme.fromSeed(
-        seedColor: marine,
-        primary: marine,
-        secondary: orange,
+        seedColor: navy,
+        primary: bleu,
+        secondary: or,
+        error: rouge,
       ),
-      scaffoldBackgroundColor: const Color(0xFFF4F6F8),
+      scaffoldBackgroundColor: const Color(0xFFF2F5F9),
     );
   }
 }

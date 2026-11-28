@@ -22,7 +22,125 @@ h1 {
   padding: 16px;
   color: inherit;
   text-decoration: none;
-  box-shadow: 0 4px 16px rgb(31 58 95 / 8%);
+  box-shadow: 0 4px 16px rgb(26 42 94 / 9%);
+}
+
+.cartes a:hover, .cartes li:hover {
+  box-shadow: 0 8px 24px rgb(26 42 94 / 15%);
+}
+
+/* Badge de référence de cours — style Learning Hub (Ref:SE, Ref:CSEC…) */
+.ref-cours {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: var(--couleur-marine-fonce);
+  color: #fff;
+}
+
+/* En-tête de la page d'un cours — bandeau bleu iPNet */
+.entete-cours {
+  display: grid;
+  gap: 4px;
+  background: linear-gradient(120deg, var(--couleur-marine-fonce), var(--couleur-marine));
+  color: #fff;
+  border-radius: 12px;
+  padding: 20px 22px;
+  margin: 0 0 18px;
+}
+
+.entete-cours .code-cours {
+  justify-self: start;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: var(--couleur-rouge);
+  color: #fff;
+}
+
+.entete-cours h1 {
+  margin: 4px 0 0;
+}
+
+/* Sections de cours numérotées — style Moodle */
+section.cours-section {
+  margin: 18px 0;
+}
+
+section.cours-section h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--couleur-marine-fonce);
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 8px 8px 0 0;
+  margin: 0;
+}
+
+section.cours-section h3 .numero {
+  min-width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: var(--couleur-rouge);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+}
+
+section.cours-section ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--couleur-bordure);
+  border-top: 0;
+  border-radius: 0 0 8px 8px;
+  background: var(--couleur-surface);
+}
+
+section.cours-section li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 11px 16px;
+}
+
+section.cours-section li + li {
+  border-top: 1px solid var(--couleur-bordure);
+}
+
+/* États d'un devoir — style Learning Hub */
+.etat-devoir {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+
+.etat-devoir.a-rendre {
+  background: rgb(139 26 26 / 14%);
+  color: var(--couleur-rouge);
+}
+
+.etat-devoir.rendu {
+  background: rgb(30 107 70 / 12%);
+  color: #1e6b46;
+}
+
+.etat-devoir.corrige {
+  background: rgb(245 197 24 / 25%);
+  color: #7a5c06;
 }
 
 button, input[type="file"] {
@@ -71,11 +189,16 @@ button {
 }
 
 .composer button {
-  background: var(--couleur-orange);
-  color: var(--couleur-marine);
+  background: var(--couleur-rouge);
+  color: #fff;
   font-weight: 700;
 }
 
 a {
   color: var(--couleur-marine);
+}
+
+.note-bibliotheque {
+  font-size: 13px;
+  color: var(--couleur-texte-doux);
 }

@@ -1,13 +1,20 @@
 :root {
-  --couleur-texte: #1a1a1a;
-  --couleur-fond: #f4f6f8;
+  /* Charte iPNet / JPOPE — bleu royal #1F4E9E et navy #1A2A5E (site JPOPE),
+     azur #1B6BC0 et cyan #29ABE2 (IPNet Learning Hub), rouge bordeaux #8B1A1A
+     et or #F5C518 (accents JPOPE). */
+  --couleur-texte: #17233d;
+  --couleur-fond: #f2f5f9;
   --couleur-surface: #fff;
-  --couleur-marine: #1F3A5F;
-  --couleur-orange: #F5A623;
-  --couleur-texte-surface: #1a1a1a;
-  --couleur-texte-doux: #5a6472;
+  --couleur-marine: #1F4E9E;
+  --couleur-marine-fonce: #1A2A5E;
+  --couleur-rouge: #8B1A1A;
+  --couleur-orange: #F5C518;
+  --couleur-azur: #1B6BC0;
+  --couleur-cyan: #29ABE2;
+  --couleur-texte-surface: #17233d;
+  --couleur-texte-doux: #4a5a74;
   --couleur-erreur: #9b1c1c;
-  --couleur-bordure: #dde3ea;
+  --couleur-bordure: #cdd8e6;
 
   color: var(--couleur-texte);
   background: var(--couleur-fond);
@@ -17,15 +24,19 @@
 
 /* Mode sombre — option V1 du cahier des charges, activée dans Paramètres */
 [data-theme='sombre'] {
-  --couleur-texte: #e8ecf2;
-  --couleur-fond: #10151d;
-  --couleur-surface: #1a2230;
-  --couleur-marine: #22354f;
-  --couleur-orange: #F5A623;
-  --couleur-texte-surface: #e8ecf2;
-  --couleur-texte-doux: #a8b2c0;
+  --couleur-texte: #e8ecf5;
+  --couleur-fond: #0f1524;
+  --couleur-surface: #182137;
+  --couleur-marine: #2a62c4;
+  --couleur-marine-fonce: #14204a;
+  --couleur-rouge: #d4736f;
+  --couleur-orange: #F5C518;
+  --couleur-azur: #3f7ec2;
+  --couleur-cyan: #53c0ec;
+  --couleur-texte-surface: #e8ecf5;
+  --couleur-texte-doux: #a8b2c8;
   --couleur-erreur: #ff9c9c;
-  --couleur-bordure: #2c3a4e;
+  --couleur-bordure: #2c3a58;
 }
 
 body {

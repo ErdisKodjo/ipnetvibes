@@ -5,7 +5,7 @@ header {
   column-gap: 16px;
   row-gap: 8px;
   padding: 12px 24px;
-  background: var(--couleur-marine);
+  background: linear-gradient(180deg, var(--couleur-marine-fonce), #14204a);
   color: #fff;
 }
 
@@ -44,8 +44,8 @@ a.actif {
   height: 22px;
   padding: 0 6px;
   border-radius: 11px;
-  background: var(--couleur-orange);
-  color: var(--couleur-marine);
+  background: var(--couleur-rouge);
+  color: #fff;
   font-size: 13px;
   font-weight: 700;
   display: inline-flex;
@@ -58,16 +58,17 @@ button {
   border: 0;
   border-radius: 8px;
   padding: 0 16px;
-  background: var(--couleur-orange);
-  color: var(--couleur-marine);
+  background: var(--couleur-rouge);
+  color: #fff;
   font: inherit;
   font-weight: 700;
   cursor: pointer;
 }
 
 .banniere {
-  background: var(--couleur-orange);
-  color: var(--couleur-marine);
+  background: var(--couleur-rouge);
+  color: #fff;
+  border-bottom: 3px solid var(--couleur-orange);
 }
 
 .banniere p {
@@ -82,7 +83,7 @@ button {
 
 .banniere button {
   margin-left: auto;
-  background: var(--couleur-marine);
+  background: var(--couleur-marine-fonce);
   color: #fff;
 }
 

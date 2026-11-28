@@ -30,7 +30,8 @@
       <li>
         <a [routerLink]="['/cours', cours.publicId]">
           <strong>{{ cours.nom }}</strong>
-          <span>{{ cours.code }} · {{ cours.annee }}</span>
+          <span class="ref-cours">Ref:{{ cours.code }}</span>
+          <span>{{ cours.annee }}</span>
         </a>
       </li>
     }
