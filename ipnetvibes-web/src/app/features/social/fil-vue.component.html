@@ -70,7 +70,12 @@
           <app-bouton type="button" (click)="ouvrirMedia.emit(media)">{{ media.nomFichier }}</app-bouton>
         }
       }
-      <span>{{ publication.visibilite }} · {{ publication.creeLe | dateCampus:'dd/MM/yyyy HH:mm' }}</span>
+      <span>
+        {{ publication.visibilite }} · {{ publication.creeLe | dateCampus:'dd/MM/yyyy HH:mm' }}
+        @if (publication.modifieLe) {
+          · modifié le {{ publication.modifieLe | dateCampus:'dd/MM/yyyy HH:mm' }}
+        }
+      </span>
       <div class="actions">
         <app-bouton type="button" (click)="reagir.emit({ publication, type: 'AIME' })">J'aime</app-bouton>
         <app-bouton type="button" (click)="reagir.emit({ publication, type: 'BRAVO' })">Bravo</app-bouton>
@@ -78,7 +83,20 @@
         <app-bouton type="button" (click)="retirer.emit(publication)">Retirer</app-bouton>
         <app-bouton type="button" (click)="voir.emit(publication)">Commentaires</app-bouton>
         <app-bouton type="button" (click)="ouvrirSignalement.emit(publication)">Signaler</app-bouton>
+        @if (publication.auteurId === moi()) {
+          <app-bouton type="button" (click)="editer.emit(publication)">Modifier</app-bouton>
+        }
       </div>
+      @if (editee() === publication.publicId) {
+        <form [formGroup]="edition()" (ngSubmit)="enregistrer.emit(publication)" class="composer">
+          <label>
+            Correction
+            <textarea formControlName="texte" rows="3"></textarea>
+          </label>
+          <span class="aide-edition">Modifiable pendant 15 minutes après publication.</span>
+          <app-bouton>Enregistrer la correction</app-bouton>
+        </form>
+      }
       @if (publication.auteurId === moi()) {
         <label>
           Ajouter un fichier

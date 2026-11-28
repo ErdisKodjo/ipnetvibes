@@ -83,7 +83,7 @@ class DurcissementUnitaireTest {
     private static IpnetProperties proprietes(Path repertoire) {
         return new IpnetProperties(
                 new IpnetProperties.Jwt("test-secret-at-least-32-characters", 15, 7),
-                new IpnetProperties.Security(4, 5, 15, 100),
+                new IpnetProperties.Security(4, 5, 15, 100, 30),
                 new IpnetProperties.Admin("admin@ipnet.local", "Admin1234", "Admin", "IPNET"),
                 new IpnetProperties.Stockage(repertoire.toString(), ""),
                 new IpnetProperties.Redis("", 6379),

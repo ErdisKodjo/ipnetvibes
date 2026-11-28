@@ -39,6 +39,9 @@ import java.util.UUID;
 @Service
 public class PublicationServiceImpl implements PublicationService {
 
+    /** A5 — fenêtre d'édition d'une publication après sa création (ou dernière modification). */
+    static final Duration FENETRE_EDITION = Duration.ofMinutes(15);
+
     private final PublicationRepository publications;
     private final ClubRepository clubs;
     private final MembreClubRepository membresClub;
@@ -92,6 +95,28 @@ public class PublicationServiceImpl implements PublicationService {
         return publication;
     }
 
+    /**
+     * A5 — édition réservée à l'auteur, dans les 15 minutes suivant la
+     * publication (ou la dernière modification). Le cache du fil est
+     * invalidé pour que la correction apparaisse immédiatement.
+     */
+    @Transactional
+    public Publication modifier(UUID publicationId, String texte) {
+        Publication publication = exigerLecture(publicationId);
+        Utilisateur auteur = acteur.courant();
+        if (!publication.getAuteurId().equals(auteur.getPublicId())) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "PAS_LAUTEUR", "Seul l'auteur peut modifier sa publication");
+        }
+        if (!publication.encoreEditable(clock.instant(), FENETRE_EDITION)) {
+            throw new ApiException(HttpStatus.CONFLICT, "FENETRE_EXPIREE",
+                    "La publication n'est plus modifiable (15 minutes après publication)");
+        }
+        publication.modifier(texte.trim(), clock.instant());
+        Publication enregistree = publications.save(publication);
+        cache.invalider("fil");
+        return enregistree;
+    }
+
     @Transactional(readOnly = true)
     public Page<Publication> fil(int page, int taille) {
         Utilisateur lecteur = acteur.courant();
@@ -124,15 +149,19 @@ public class PublicationServiceImpl implements PublicationService {
         return resultat;
     }
 
-    public record LigneFil(UUID publicId, UUID auteurId, String contenu, Visibilite visibilite, UUID filiereId, UUID groupeId, Instant creeLe) {
+    public record LigneFil(UUID publicId, UUID auteurId, String contenu, Visibilite visibilite, UUID filiereId, UUID groupeId, Instant creeLe,
+                           Instant modifieLe) {
         static LigneFil depuis(Publication publication) {
             return new LigneFil(publication.getPublicId(), publication.getAuteurId(), publication.getContenu(), publication.getVisibilite(),
-                    publication.getFiliereId(), publication.getGroupeId(), publication.getCreeLe());
+                    publication.getFiliereId(), publication.getGroupeId(), publication.getCreeLe(), publication.getModifieLe());
         }
 
         Publication publication() {
             Publication copie = new Publication(auteurId, contenu, visibilite, filiereId, groupeId, creeLe);
             copie.definirPublicId(publicId);
+            if (modifieLe != null) {
+                copie.modifier(contenu, modifieLe);
+            }
             return copie;
         }
     }

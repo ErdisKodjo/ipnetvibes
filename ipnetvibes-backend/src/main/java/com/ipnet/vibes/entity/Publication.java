@@ -35,6 +35,10 @@ public class Publication extends BaseEntity {
     @Column(name = "cree_le", nullable = false)
     private Instant creeLe;
 
+    /** A5 — date de la dernière édition, null tant que la publication n'a pas été modifiée. */
+    @Column(name = "modifie_le")
+    private Instant modifieLe;
+
     protected Publication() {
     }
 
@@ -80,6 +84,25 @@ public class Publication extends BaseEntity {
 
     public Instant getCreeLe() {
         return creeLe;
+    }
+
+    public Instant getModifieLe() {
+        return modifieLe;
+    }
+
+    /**
+     * A5 — l'auteur peut corriger sa publication pendant une courte fenêtre
+     * après publication ; l'horodatage de modification reste ensuite visible.
+     */
+    public boolean encoreEditable(Instant maintenant, java.time.Duration fenetre) {
+        return modifieLe == null
+                ? maintenant.isBefore(creeLe.plus(fenetre))
+                : maintenant.isBefore(modifieLe.plus(fenetre));
+    }
+
+    public void modifier(String nouveauContenu, Instant maintenant) {
+        this.contenu = nouveauContenu;
+        this.modifieLe = maintenant;
     }
 
     public boolean visiblePar(UUID lecteurId, UUID filiereLecteur, UUID groupeLecteur) {

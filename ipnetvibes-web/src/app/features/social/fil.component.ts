@@ -34,6 +34,8 @@ export class FilComponent {
   readonly message = signal('');
   readonly signale = signal<string | null>(null);
   readonly signaleCommentaire = signal<string | null>(null);
+  /** A5 — publication en cours de correction par son auteur. */
+  readonly editee = signal<string | null>(null);
   private chargement = false;
   fichier: File | null = null;
   readonly form = this.fb.nonNullable.group({
@@ -54,6 +56,10 @@ export class FilComponent {
   readonly storyForm = this.fb.nonNullable.group({
     texte: ['', Validators.required],
     expireLe: ['', Validators.required]
+  });
+  /** A5 — correction d'une de ses publications (fenêtre serveur : 15 minutes). */
+  readonly edition = this.fb.nonNullable.group({
+    texte: ['', Validators.required]
   });
 
   constructor() {
@@ -204,6 +210,29 @@ export class FilComponent {
   ouvrirSignalement(publication: Publication): void {
     this.signaleCommentaire.set(null);
     this.signale.set(this.signale() === publication.publicId ? null : publication.publicId);
+  }
+
+  /** A5 — ouvre le formulaire de correction prérempli avec le texte actuel. */
+  editer(publication: Publication): void {
+    this.editee.set(this.editee() === publication.publicId ? null : publication.publicId);
+    this.edition.reset({ texte: publication.texte });
+  }
+
+  /** A5 — enregistre la correction ; le serveur refuse au-delà de 15 minutes. */
+  enregistrerEdition(publication: Publication): void {
+    if (this.edition.invalid) {
+      this.edition.markAllAsTouched();
+      return;
+    }
+    this.social.modifierPublication(publication.publicId, this.edition.getRawValue().texte).subscribe({
+      next: () => {
+        this.editee.set(null);
+        this.message.set('Publication corrigée.');
+        this.erreur.set('');
+        this.charger(this.page());
+      },
+      error: erreur => this.erreur.set(messageApi(erreur))
+    });
   }
 
   ouvrirSignalementCommentaire(commentaire: Commentaire): void {

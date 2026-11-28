@@ -25,3 +25,11 @@ ipnet:
     cle-chiffrement: ${IPNET_CHIFFREMENT_CLE}
   fcm:
     credentials: ${IPNET_FCM_CREDENTIALS:}
+
+# A1 — Swagger et api-docs désactivés en production (défense en profondeur
+# avec le denyAll de SecurityConfig).
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false

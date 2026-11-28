@@ -36,7 +36,7 @@ class SecuriteProductionTest {
     private static IpnetProperties proprietes(String jwt, String adminPassword, String redis, String minio) {
         return new IpnetProperties(
                 new IpnetProperties.Jwt(jwt, 15, 7),
-                new IpnetProperties.Security(12, 5, 15, 100),
+                new IpnetProperties.Security(12, 5, 15, 100, 30),
                 new IpnetProperties.Admin("admin@campus.example", adminPassword, "Admin", "IPNET"),
                 new IpnetProperties.Stockage("./data", ""),
                 new IpnetProperties.Redis(redis, 6379),

@@ -19,6 +19,7 @@ import com.ipnet.vibes.dto.request.PublicationRequest;
 
 import com.ipnet.vibes.dto.request.CommentaireRequest;
 
+import com.ipnet.vibes.dto.request.PublicationEditionRequest;
 import com.ipnet.vibes.exception.ApiException;
 import com.ipnet.vibes.service.interfaces.PublicationService;
 import jakarta.validation.Valid;
@@ -28,6 +29,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -54,6 +56,15 @@ public class PublicationController {
     @PostMapping("/publications")
     public PublicationResponse creer(@Valid @RequestBody PublicationRequest request) {
         return PublicationMapper.from(publications.publier(request.texte(), request.visibilite()));
+    }
+
+    /**
+     * A5 — l'auteur corrige sa publication dans les 15 minutes ; le fil
+     * affiche ensuite un horodatage « modifié ».
+     */
+    @PatchMapping("/publications/{id}")
+    public PublicationResponse modifier(@PathVariable UUID id, @Valid @RequestBody PublicationEditionRequest request) {
+        return PublicationMapper.from(publications.modifier(id, request.texte()));
     }
 
     @GetMapping("/fil")

@@ -41,6 +41,8 @@ ipnet:
     lock-attempts: 5
     lock-minutes: 15
     rate-limit: 100
+    # A13 — écritures sociales max par minute et par utilisateur.
+    rate-limit-social: 30
   admin:
     email: ${IPNET_ADMIN_EMAIL:admin@ipnet.local}
     password: ${IPNET_ADMIN_PASSWORD:Admin1234}

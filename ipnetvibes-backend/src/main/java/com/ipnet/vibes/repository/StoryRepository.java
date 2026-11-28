@@ -8,4 +8,8 @@ import java.util.List;
 public interface StoryRepository extends IdentifieRepository<Story> {
 
     List<Story> findByExpireLeAfterOrderByExpireLeAsc(Instant instant);
+
+    List<Story> findByExpireLeBefore(Instant instant);
+
+    long deleteByExpireLeBefore(Instant instant);
 }

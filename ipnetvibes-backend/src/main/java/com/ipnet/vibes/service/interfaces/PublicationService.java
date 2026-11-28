@@ -15,6 +15,13 @@ public interface PublicationService {
     Publication publier(String texte, Visibilite visibilite);
     Publication exigerLecture(UUID publicationId);
     Page<Publication> fil(int page, int taille);
+
+    /**
+     * A5 — l'auteur corrige sa publication dans les 15 minutes qui suivent
+     * sa publication (ou sa dernière modification). Le contenu est remplacé
+     * et l'horodatage de modification devient visible dans le fil.
+     */
+    Publication modifier(UUID publicationId, String texte);
     Commentaire commenter(UUID publicationId, UUID parentId, String texte);
     java.util.List<Commentaire> commentaires(UUID publicationId);
     Reaction reagir(UUID publicationId, TypeReaction type);

@@ -59,4 +59,13 @@ public class EvenementController {
         evenements.inscrire(id);
     }
 
+    /**
+     * A14 — calendrier iCal des événements publiés à venir, pour l'ajouter
+     * à son agenda en un clic.
+     */
+    @GetMapping(value = "/ical", produces = "text/calendar")
+    public String ical() {
+        return evenements.ical();
+    }
+
 }

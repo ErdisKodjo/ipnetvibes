@@ -114,6 +114,41 @@ public class EvenementServiceImpl implements EvenementService {
         return evenement;
     }
 
+    /**
+     * A14 — export iCal des événements publiés à venir. Même format que
+     * l'export des séances : VCALENDAR 2.0, un VEVENT par événement, dates
+     * UTC au format basique. Les brouillons (visibles de leur organisateur
+     * seul) ne figurent jamais dans le calendrier partagé.
+     */
+    @Transactional(readOnly = true)
+    public String ical() {
+        StringBuilder calendrier = new StringBuilder();
+        calendrier.append("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//IPNETVIBES//EVENEMENTS//FR\r\n");
+        Instant maintenant = clock.instant();
+        for (Evenement evenement : evenements.findByStatutOrderByDebutAsc(StatutEvenement.PUBLIE)) {
+            if (!evenement.getFin().isAfter(maintenant)) {
+                continue;
+            }
+            calendrier.append("BEGIN:VEVENT\r\n");
+            calendrier.append("UID:").append(evenement.getPublicId()).append("@ipnetvibes\r\n");
+            calendrier.append("SUMMARY:").append(evenement.getTitre()).append("\r\n");
+            calendrier.append("LOCATION:").append(evenement.getLieu()).append("\r\n");
+            calendrier.append("DTSTART:").append(icalUtc(evenement.getDebut())).append("\r\n");
+            calendrier.append("DTEND:").append(icalUtc(evenement.getFin())).append("\r\n");
+            calendrier.append("DESCRIPTION:").append(evenement.getDescription()).append("\r\n");
+            calendrier.append("END:VEVENT\r\n");
+        }
+        calendrier.append("END:VCALENDAR\r\n");
+        return calendrier.toString();
+    }
+
+    private static String icalUtc(Instant instant) {
+        return instant.truncatedTo(java.time.temporal.ChronoUnit.SECONDS)
+                .toString()
+                .replace("-", "")
+                .replace(":", "");
+    }
+
     private Evenement trouver(UUID id) {
         return evenements.findByPublicId(id)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "EVENEMENT_INTROUVABLE", "Événement introuvable"));

@@ -35,6 +35,8 @@ export interface Publication {
   texte: string;
   visibilite: string;
   creeLe: string;
+  /** A5 — date de la dernière édition, null si jamais modifiée. */
+  modifieLe?: string | null;
 }
 
 export interface PageFil {
@@ -130,6 +132,11 @@ export class SocialService {
     return this.http.post<Publication>(`${environment.apiUrl}/publications`, { texte, visibilite });
   }
 
+  /** A5 — corriger sa publication dans les 15 minutes (fenêtre serveur). */
+  modifierPublication(id: string, texte: string): Observable<Publication> {
+    return this.http.patch<Publication>(`${environment.apiUrl}/publications/${id}`, { texte });
+  }
+
   commentaires(id: string): Observable<Commentaire[]> {
     return this.http.get<Commentaire[]>(`${environment.apiUrl}/publications/${id}/commentaires`);
   }
@@ -198,5 +205,10 @@ export class SocialService {
 
   cloturerEvenement(id: string): Observable<Evenement> {
     return this.http.post<Evenement>(`${environment.apiUrl}/evenements/${id}/cloture`, {});
+  }
+
+  /** A14 — calendrier iCal des événements publiés à venir. */
+  icalEvenements(): Observable<string> {
+    return this.http.get(`${environment.apiUrl}/evenements/ical`, { responseType: 'text' });
   }
 }

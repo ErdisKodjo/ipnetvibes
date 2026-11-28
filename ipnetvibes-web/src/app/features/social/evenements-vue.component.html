@@ -1,4 +1,7 @@
 <h1>Événements</h1>
+<p>
+  <app-bouton type="button" (click)="telecharger.emit()">Ajouter à mon agenda (iCal)</app-bouton>
+</p>
 <form [formGroup]="form()" (ngSubmit)="creer.emit()" class="composer">
   <label>Titre <input formControlName="titre"></label>
   <label>Description <textarea formControlName="description" rows="2"></textarea></label>

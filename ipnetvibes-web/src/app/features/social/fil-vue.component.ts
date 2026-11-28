@@ -28,10 +28,14 @@ export class FilVueComponent {
   readonly message = input('');
   readonly signale = input<string | null>(null);
   readonly signaleCommentaire = input<string | null>(null);
+  /** A5 — publication dont le formulaire de correction est ouvert. */
+  readonly editee = input<string | null>(null);
   readonly form = input.required<FormGroup>();
   readonly reponse = input.required<FormGroup>();
   readonly motif = input.required<FormGroup>();
   readonly storyForm = input.required<FormGroup>();
+  /** A5 — formulaire de correction d'une de ses publications. */
+  readonly edition = input.required<FormGroup>();
   readonly publierStory = output<void>();
   readonly publier = output<void>();
   readonly choisirFichier = output<Event>();
@@ -48,6 +52,9 @@ export class FilVueComponent {
   readonly signalerCommentaire = output<Commentaire>();
   readonly commenter = output<Publication>();
   readonly suite = output<void>();
+  /** A5 — ouvrir le formulaire de correction / enregistrer la correction. */
+  readonly editer = output<Publication>();
+  readonly enregistrer = output<Publication>();
   private readonly sentinelle = viewChild<ElementRef<HTMLElement>>('sentinelle');
   private observateur: IntersectionObserver | null = null;
 

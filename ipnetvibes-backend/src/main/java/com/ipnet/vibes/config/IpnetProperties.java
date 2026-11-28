@@ -14,7 +14,14 @@ public record IpnetProperties(Jwt jwt, Security security, Admin admin, Stockage 
     public record Jwt(String secret, int accessMinutes, int refreshDays) {
     }
 
-    public record Security(int bcryptCost, int lockAttempts, int lockMinutes, int rateLimit) {
+    public record Security(int bcryptCost, int lockAttempts, int lockMinutes, int rateLimit, int rateLimitSocial) {
+
+        public Security {
+            // A13 — valeur par défaut : 30 écritures sociales par minute et par utilisateur.
+            if (rateLimitSocial <= 0) {
+                rateLimitSocial = 30;
+            }
+        }
     }
 
     public record Admin(String email, String password, String nom, String prenom) {

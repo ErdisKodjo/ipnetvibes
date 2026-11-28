@@ -20,4 +20,6 @@ export class EvenementsVueComponent {
   readonly publier = output<Evenement>();
   readonly inscrire = output<Evenement>();
   readonly cloturer = output<Evenement>();
+  /** A14 — export iCal des événements publiés à venir. */
+  readonly telecharger = output<void>();
 }

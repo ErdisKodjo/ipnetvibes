@@ -73,6 +73,20 @@ export class EvenementsComponent {
     });
   }
 
+  /** A14 — télécharge le calendrier iCal des événements publiés à venir. */
+  telechargerIcal(): void {
+    this.social.icalEvenements().subscribe({
+      next: contenu => {
+        const lien = document.createElement('a');
+        lien.href = URL.createObjectURL(new Blob([contenu], { type: 'text/calendar' }));
+        lien.download = 'evenements.ics';
+        lien.click();
+        URL.revokeObjectURL(lien.href);
+      },
+      error: erreur => this.erreur.set(messageApi(erreur))
+    });
+  }
+
   private charger(): void {
     this.social.evenements().subscribe({
       next: liste => this.liste.set(liste),

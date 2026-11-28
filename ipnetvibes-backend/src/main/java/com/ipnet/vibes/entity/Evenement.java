@@ -66,6 +66,10 @@ public class Evenement extends BaseEntity {
         return titre;
     }
 
+    public String getDescription() {
+        return description;
+    }
+
     public String getLieu() {
         return lieu;
     }

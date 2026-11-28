@@ -13,4 +13,10 @@ public interface EvenementService {
     Evenement publier(UUID id);
     Evenement terminer(UUID id);
     void inscrire(UUID id);
+
+    /**
+     * Export iCal des événements publiés à venir — amélioration A14 :
+     * un membre ajoute le calendrier du campus à son agenda en un clic.
+     */
+    String ical();
 }
