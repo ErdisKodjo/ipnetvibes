@@ -5,10 +5,15 @@ import com.ipnet.vibes.service.interfaces.CompteService;
 import com.ipnet.vibes.entity.RoleUtilisateur;
 import com.ipnet.vibes.entity.StatutCompte;
 import com.ipnet.vibes.entity.Utilisateur;
+import com.ipnet.vibes.repository.CommentaireRepository;
 import com.ipnet.vibes.repository.JetonRefreshRepository;
+import com.ipnet.vibes.repository.MediaPublicationRepository;
+import com.ipnet.vibes.repository.PublicationRepository;
+import com.ipnet.vibes.repository.StoryRepository;
 import com.ipnet.vibes.repository.UtilisateurRepository;
 import com.ipnet.vibes.service.interfaces.PisteAudit;
 import com.ipnet.vibes.service.interfaces.JetonsRevoques;
+import com.ipnet.vibes.service.interfaces.StockageFichiers;
 import com.ipnet.vibes.exception.ApiException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -28,15 +33,28 @@ public class CompteServiceImpl implements CompteService {
     private final JetonsRevoques revoques;
     private final PasswordEncoder motsDePasse;
     private final Clock clock;
+    private final PublicationRepository publications;
+    private final CommentaireRepository commentaires;
+    private final StoryRepository stories;
+    private final MediaPublicationRepository medias;
+    private final StockageFichiers stockage;
 
     public CompteServiceImpl(UtilisateurRepository utilisateurs, JetonRefreshRepository jetons, PisteAudit audit,
-                         JetonsRevoques revoques, PasswordEncoder motsDePasse, Clock clock) {
+                         JetonsRevoques revoques, PasswordEncoder motsDePasse, Clock clock,
+                         PublicationRepository publications, CommentaireRepository commentaires,
+                         StoryRepository stories, MediaPublicationRepository medias,
+                         StockageFichiers stockage) {
         this.utilisateurs = utilisateurs;
         this.jetons = jetons;
         this.audit = audit;
         this.revoques = revoques;
         this.motsDePasse = motsDePasse;
         this.clock = clock;
+        this.publications = publications;
+        this.commentaires = commentaires;
+        this.stories = stories;
+        this.medias = medias;
+        this.stockage = stockage;
     }
 
     @Transactional
@@ -69,6 +87,41 @@ public class CompteServiceImpl implements CompteService {
         }
         audit.noter(id, "COMPTE_RETIRE", "UTILISATEUR", id.toString());
         utilisateur.retirer("retire-" + id + "@ipnet.local", motsDePasse.encode(UUID.randomUUID().toString()));
+        jetons.revoquerTous(id);
+        revoques.revoquerCompte(id, clock.instant());
+    }
+
+    /**
+     * A9 — anonymisation pilotée par l'administration. Les contenus
+     * personnels disparaissent (publications, commentaires, stories) ;
+     * l'identité devient « Membre supprimé » ; les notes, l'audit et les
+     * données académiques demeurent. Le compte n'est pas supprimé
+     * physiquement : les publications d'autres membres référencent son
+     * identifiant et l'intégrité du journal d'audit en dépend.
+     */
+    @Transactional
+    public void anonymiser(UUID id) {
+        Utilisateur utilisateur = charger(id);
+        if (utilisateur.getRole() == RoleUtilisateur.ADMINISTRATEUR
+                && utilisateurs.countByRoleAndStatut(RoleUtilisateur.ADMINISTRATEUR, StatutCompte.ACTIF) <= 1) {
+            throw new ApiException(HttpStatus.CONFLICT, "DERNIER_ADMINISTRATEUR", "Le campus conserve au moins un administrateur actif");
+        }
+        audit.noter(acteur(), "COMPTE_ANONYMISE", "UTILISATEUR", id.toString());
+
+        // Contenus personnels supprimés : publications (et leurs médias),
+        // commentaires, stories.
+        publications.findByAuteurIdOrderByCreeLeAsc(id).forEach(publication -> {
+            medias.findByPublicationId(publication.getPublicId()).forEach(media ->
+                    stockage.supprimer(media.getCleStockage()));
+            medias.deleteByPublicationId(publication.getPublicId());
+            commentaires.deleteByPublicationId(publication.getPublicId());
+            publications.delete(publication);
+        });
+        commentaires.findByAuteurId(id).forEach(commentaires::delete);
+        stories.findByAuteurId(id).forEach(stories::delete);
+
+        // Identité anonymisée, connexion impossible, jetons révoqués.
+        utilisateur.anonymiser("anonyme-" + id + "@ipnet.local", motsDePasse.encode(UUID.randomUUID().toString()));
         jetons.revoquerTous(id);
         revoques.revoquerCompte(id, clock.instant());
     }

@@ -40,6 +40,8 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import com.ipnet.vibes.entity.Publication;
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -72,6 +74,40 @@ public class PublicationController {
         exigerPage(page, size);
         var resultat = publications.fil(page, size);
         return new PageResponse<>(resultat.getContent().stream().map(PublicationMapper::from).toList(), page, size, resultat.getTotalElements());
+    }
+
+    /**
+     * A4 — fil paginé par curseur (keyset). Le client transmet le couple
+     * (curseurDate, curseurId) du dernier élément reçu, ou rien pour la
+     * première page ; la réponse renvoie le curseur suivant et un drapeau
+     * « suite » pour savoir si d'autres pages existent. Un hashtag éventuel
+     * (A6) filtre le fil.
+     */
+    @GetMapping("/fil/curseur")
+    public FilCurseurResponse filCurseur(@RequestParam(required = false) Instant curseurDate,
+                                         @RequestParam(required = false) UUID curseurId,
+                                         @RequestParam(defaultValue = "10") int taille,
+                                         @RequestParam(required = false) String hashtag) {
+        if (taille < 1 || taille > 50) {
+            throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "TAILLE_INVALIDE", "La taille de page doit être entre 1 et 50");
+        }
+        // On demande un élément de plus que la taille : s'il vient, une suite existe.
+        List<Publication> page = publications.filCurseur(curseurDate, curseurId, taille + 1, hashtag);
+        boolean suite = page.size() > taille;
+        List<Publication> contenu = suite ? page.subList(0, taille) : page;
+        Publication derniere = contenu.isEmpty() ? null : contenu.get(contenu.size() - 1);
+        return new FilCurseurResponse(
+                contenu.stream().map(PublicationMapper::from).toList(),
+                derniere == null ? null : derniere.getCreeLe(),
+                derniere == null ? null : derniere.getPublicId(),
+                suite);
+    }
+
+    /** A4 — réponse du fil par curseur : contenu + curseur suivant + drapeau suite. */
+    public record FilCurseurResponse(List<PublicationResponse> contenu,
+                                     Instant curseurDate,
+                                     UUID curseurId,
+                                     boolean suite) {
     }
 
     @PostMapping("/publications/{id}/commentaires")

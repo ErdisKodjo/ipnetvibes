@@ -1,4 +1,5 @@
 import { DateCampusPipe } from '../../core/date-campus.pipe';
+import { SegmentsTextePipe } from '../../core/segments-texte.pipe';
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, effect, inject, input, output, viewChild } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Commentaire, Media, Publication, Sondage, Story } from '../../core/social.service';
@@ -8,7 +9,7 @@ import { BoutonComponent } from '../../shared/ui/bouton.component';
   selector: 'app-fil-vue',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [ReactiveFormsModule, DateCampusPipe, BoutonComponent],
+  imports: [ReactiveFormsModule, DateCampusPipe, SegmentsTextePipe, BoutonComponent],
   templateUrl: './fil-vue.component.html',
   styleUrl: './social.css'
 })
@@ -21,8 +22,10 @@ export class FilVueComponent {
   readonly apercus = input<Record<string, string>>({});
   readonly ouvert = input<string | null>(null);
   readonly repondA = input<string | null>(null);
-  readonly page = input(0);
-  readonly total = input(0);
+  /** A4 — le serveur signale qu'une page suivante existe (curseur). */
+  readonly suiteDisponible = input(false);
+  /** A6 — hashtag actif filtrant le fil. */
+  readonly hashtagActif = input('');
   readonly moi = input('');
   readonly erreur = input('');
   readonly message = input('');
@@ -52,6 +55,10 @@ export class FilVueComponent {
   readonly signalerCommentaire = output<Commentaire>();
   readonly commenter = output<Publication>();
   readonly suite = output<void>();
+  /** A6 — retirer le filtre hashtag du fil. */
+  readonly retirerHashtag = output<void>();
+  /** A6 — filtrer le fil par un hashtag cliqué. */
+  readonly filtrerHashtag = output<string>();
   /** A5 — ouvrir le formulaire de correction / enregistrer la correction. */
   readonly editer = output<Publication>();
   readonly enregistrer = output<Publication>();

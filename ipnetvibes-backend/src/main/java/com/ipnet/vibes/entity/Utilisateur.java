@@ -147,6 +147,22 @@ public class Utilisateur extends BaseEntity {
         this.verrouilleJusqua = null;
     }
 
+    /**
+     * A9 — anonymisation pilotée par l'administration : l'identité disparaît
+     * (« Membre supprimé »), la connexion devient impossible, mais la ligne
+     * du compte demeure — l'intégrité des notes, de l'audit et des
+     * publications d'autres membres repose sur ces identifiants.
+     */
+    public void anonymiser(String emailAnonyme, String passwordHash) {
+        this.email = emailAnonyme;
+        this.nom = "supprimé";
+        this.prenom = "Membre";
+        this.passwordHash = passwordHash;
+        this.statut = StatutCompte.SUSPENDU;
+        this.verrouilleJusqua = null;
+        this.tentativesEchec = 0;
+    }
+
     public void suspendre() {
         this.statut = StatutCompte.SUSPENDU;
     }

@@ -132,7 +132,18 @@
       <div class="actions">
         <app-bouton type="button" variante="orange" (click)="suspendre.emit()">Suspendre</app-bouton>
         <app-bouton type="button" variante="orange" (click)="activer.emit()">Activer</app-bouton>
+        @if (administrateur()) {
+          <app-bouton type="button" variante="orange" (click)="confirmerAnonymisation.emit()">Anonymiser…</app-bouton>
+        }
       </div>
+      @if (anonymisationPrete()) {
+        <p role="alert" class="avertissement">
+          L'anonymisation est définitive : l'identité devient « Membre supprimé »,
+          les publications, commentaires et stories disparaissent ; les notes et
+          l'audit demeurent.
+          <app-bouton type="button" variante="orange" (click)="anonymiser.emit()">Confirmer l'anonymisation</app-bouton>
+        </p>
+      }
     </form>
   </section>
 

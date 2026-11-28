@@ -13,6 +13,9 @@ public interface CommentaireRepository extends IdentifieRepository<Commentaire> 
 
     List<Commentaire> findByPublicationIdOrderByCreeLeAsc(UUID publicationId);
 
+    /** A9 — commentaires d'un membre, pour l'anonymisation de son compte. */
+    List<Commentaire> findByAuteurId(UUID auteurId);
+
     @Modifying
     @Query("delete from Commentaire c where c.publicationId = :publicationId and c.parentId is not null")
     void deleteReponses(UUID publicationId);

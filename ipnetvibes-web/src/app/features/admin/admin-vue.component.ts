@@ -17,6 +17,8 @@ import { BoutonComponent } from '../../shared/ui/bouton.component';
 export class AdminVueComponent {
   readonly staff = input(false);
   readonly administrateur = input(false);
+  /** A9 — la confirmation d'anonymisation est affichée. */
+  readonly anonymisationPrete = input(false);
   readonly message = input('');
   readonly erreur = input('');
   readonly filieres = input<Filiere[]>([]);
@@ -43,6 +45,9 @@ export class AdminVueComponent {
   readonly choisirFichier = output<Event>();
   readonly importer = output<void>();
   readonly suspendre = output<void>();
+  /** A9 — demande de confirmation puis anonymisation du compte. */
+  readonly confirmerAnonymisation = output<void>();
+  readonly anonymiser = output<void>();
   readonly activer = output<void>();
   readonly prendre = output<Signalement>();
   readonly sanctionner = output<Signalement>();

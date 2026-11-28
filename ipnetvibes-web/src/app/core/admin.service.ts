@@ -110,6 +110,11 @@ export class AdminService {
     return this.http.post<void>(`${environment.apiUrl}/comptes/${id}/suspension`, {});
   }
 
+  /** A9 — anonymisation d'un compte par l'administrateur (définitive). */
+  anonymiser(id: string): Observable<void> {
+    return this.http.post<void>(`${environment.apiUrl}/comptes/${id}/anonymisation`, {});
+  }
+
   activer(id: string): Observable<void> {
     return this.http.post<void>(`${environment.apiUrl}/comptes/${id}/activation`, {});
   }

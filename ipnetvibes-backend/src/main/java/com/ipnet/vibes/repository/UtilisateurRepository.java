@@ -18,6 +18,8 @@ public interface UtilisateurRepository extends IdentifieRepository<Utilisateur> 
 
     List<Utilisateur> findByFiliere_PublicId(UUID filiereId);
 
+    List<Utilisateur> findByGroupe_PublicId(UUID groupeId);
+
     long countByStatut(StatutCompte statut);
 
     long countByRoleAndStatut(RoleUtilisateur role, StatutCompte statut);

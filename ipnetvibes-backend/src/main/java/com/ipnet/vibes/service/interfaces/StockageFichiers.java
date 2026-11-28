@@ -8,5 +8,8 @@ public interface StockageFichiers {
 
     byte[] lire(String cle);
 
+    /** A9 — supprime un fichier du stockage (anonymisation d'un compte). */
+    void supprimer(String cle);
+
     String lienSigne(String cle, Duration duree);
 }

@@ -51,7 +51,17 @@
 <ul class="cartes">
   @for (publication of publications(); track publication.publicId) {
     <li>
-      <p>{{ publication.texte }}</p>
+      <p class="texte-publication">
+        @for (segment of publication.texte | segmentsTexte; track $index) {
+          @if (segment.genre === 'hashtag') {
+            <button type="button" class="hashtag" (click)="filtrerHashtag.emit(segment.valeur.substring(1))">{{ segment.valeur }}</button>
+          } @else if (segment.genre === 'mention') {
+            <span class="mention">{{ segment.valeur }}</span>
+          } @else {
+            <span>{{ segment.valeur }}</span>
+          }
+        }
+      </p>
       @if (sondageDe(publication.publicId); as sondage) {
         <section class="sondage">
           <strong>{{ sondage.question }}</strong>
@@ -135,6 +145,12 @@
     </li>
   }
 </ul>
-@if ((page() + 1) * 10 < total()) {
+@if (hashtagActif()) {
+  <p role="status" class="filtre-hashtag">
+    Fil filtré par #{{ hashtagActif() }}
+    <app-bouton type="button" (click)="retirerHashtag.emit()">Retirer le filtre</app-bouton>
+  </p>
+}
+@if (suiteDisponible()) {
   <p #sentinelle class="suite">Chargement de la suite…</p>
 }

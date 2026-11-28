@@ -7,6 +7,7 @@ import com.ipnet.vibes.entity.Reaction;
 import com.ipnet.vibes.entity.TypeReaction;
 import com.ipnet.vibes.entity.Visibilite;
 import org.springframework.data.domain.Page;
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -15,6 +16,15 @@ public interface PublicationService {
     Publication publier(String texte, Visibilite visibilite);
     Publication exigerLecture(UUID publicationId);
     Page<Publication> fil(int page, int taille);
+
+    /**
+     * A4 — fil paginé par curseur (keyset). Le client transmet le couple
+     * (date de création, identifiant) du dernier élément reçu, ou rien pour
+     * la première page. Le tri (creeLe desc, publicId desc) est stable :
+     * une publication qui arrive pendant la lecture n'est ni sautée ni
+     * répétée.
+     */
+    List<Publication> filCurseur(Instant curseurDate, UUID curseurId, int taille, String hashtag);
 
     /**
      * A5 — l'auteur corrige sa publication dans les 15 minutes qui suivent

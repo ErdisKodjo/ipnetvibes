@@ -7,8 +7,8 @@
   [apercus]="apercus()"
   [ouvert]="ouvert()"
   [repondA]="repondA()"
-  [page]="page()"
-  [total]="total()"
+  [suiteDisponible]="suiteDisponible()"
+  [hashtagActif]="hashtag()"
   [moi]="moi()"
   [erreur]="erreur()"
   [message]="message()"
@@ -38,4 +38,6 @@
   (editer)="editer($event)"
   (enregistrer)="enregistrerEdition($event)"
   (suite)="suite()"
+  (retirerHashtag)="retirerHashtag()"
+  (filtrerHashtag)="filtrerHashtag($event)"
 />

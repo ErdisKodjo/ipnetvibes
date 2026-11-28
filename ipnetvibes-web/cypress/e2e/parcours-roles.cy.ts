@@ -42,7 +42,7 @@ describe('matrice des rôles', () => {
       filiereId: 'filiere-1'
     });
     cy.intercept('GET', /\/stories$/, []);
-    cy.intercept('GET', /\/fil\?page=0/, {
+    cy.intercept('GET', /\/fil\/curseur/, {
       contenu: [{
         publicId: 'publication-1',
         auteurId: 'autre-1',
@@ -50,9 +50,9 @@ describe('matrice des rôles', () => {
         visibilite: 'ETABLISSEMENT',
         creeLe: '2026-11-20T10:00:00Z'
       }],
-      page: 0,
-      taille: 10,
-      total: 1
+      curseurDate: '2026-11-20T10:00:00Z',
+      curseurId: 'publication-1',
+      suite: false
     });
     cy.intercept('GET', /\/publications\/publication-1\/medias$/, []);
     cy.intercept('GET', /\/publications\/publication-1\/sondage$/, { statusCode: 404, body: { message: 'absent' } });
@@ -267,5 +267,101 @@ describe('matrice des rôles', () => {
 
     ouvrir('PARENT', '/clubs');
     cy.url().should('include', '/accueil');
+  });
+});
+
+describe('vague 3 — hashtags, curseur, anonymisation', () => {
+  beforeEach(() => {
+    cy.intercept('GET', '**/api/v1/**', { statusCode: 200, body: [] });
+  });
+
+  it('filtre le fil par hashtag cliqué (A6) et charge la suite par curseur (A4)', () => {
+    cy.intercept('GET', /\/api\/v1\/moi$/, {
+      publicId: 'moi-1', email: 'awa@ipnet.local', nom: 'Diallo', prenom: 'Awa',
+      role: 'ETUDIANT', filiereId: 'filiere-1'
+    });
+    cy.intercept('GET', '**/stories', []);
+    // Première page : deux publications, le serveur signale une suite (A4).
+    cy.intercept('GET', /\/fil\/curseur\?taille=10$/, {
+      contenu: [
+        {
+          publicId: 'publication-1', auteurId: 'autre-1',
+          texte: 'Le grand tournoi #sport de fin d\'année',
+          visibilite: 'ETABLISSEMENT', creeLe: '2026-11-20T10:00:00Z'
+        },
+        {
+          publicId: 'publication-2', auteurId: 'autre-1',
+          texte: 'Réunion club robotique #robotique',
+          visibilite: 'ETABLISSEMENT', creeLe: '2026-11-19T10:00:00Z'
+        }
+      ],
+      curseurDate: '2026-11-19T10:00:00Z',
+      curseurId: 'publication-2',
+      suite: true
+    }).as('premierePage');
+    cy.intercept('GET', '**/publications/publication-1/medias', []);
+    cy.intercept('GET', '**/publications/publication-2/medias', []);
+    cy.intercept('GET', '**/publications/publication-1/sondage', { statusCode: 404, body: {} });
+    cy.intercept('GET', '**/publications/publication-2/sondage', { statusCode: 404, body: {} });
+
+    ouvrir('ETUDIANT', '/fil');
+    cy.wait('@premierePage');
+    cy.contains('Le grand tournoi');
+
+    // A6 — cliquer le hashtag filtre le fil.
+    cy.intercept('GET', /\/fil\/curseur\?taille=10&hashtag=sport$/, {
+      contenu: [{
+        publicId: 'publication-1', auteurId: 'autre-1',
+        texte: 'Le grand tournoi #sport de fin d\'année',
+        visibilite: 'ETABLISSEMENT', creeLe: '2026-11-20T10:00:00Z'
+      }],
+      curseurDate: '2026-11-20T10:00:00Z',
+      curseurId: 'publication-1',
+      suite: false
+    }).as('filtreSport');
+    cy.contains('button.hashtag', '#sport').click();
+    cy.wait('@filtreSport');
+    cy.contains('Fil filtré par #sport');
+    // La publication sans le hashtag n'est plus là.
+    cy.contains('Réunion club robotique').should('not.exist');
+
+    // A6 — retirer le filtre ramène tout.
+    cy.intercept('GET', /\/fil\/curseur\?taille=10$/, {
+      contenu: [
+        {
+          publicId: 'publication-1', auteurId: 'autre-1',
+          texte: 'Le grand tournoi #sport de fin d\'année',
+          visibilite: 'ETABLISSEMENT', creeLe: '2026-11-20T10:00:00Z'
+        },
+        {
+          publicId: 'publication-2', auteurId: 'autre-1',
+          texte: 'Réunion club robotique #robotique',
+          visibilite: 'ETABLISSEMENT', creeLe: '2026-11-19T10:00:00Z'
+        }
+      ],
+      curseurDate: '2026-11-19T10:00:00Z',
+      curseurId: 'publication-2',
+      suite: true
+    }).as('sansFiltre');
+    cy.contains('button', 'Retirer le filtre').click();
+    cy.wait('@sansFiltre');
+    cy.contains('Réunion club robotique');
+  });
+
+  it('anonymise un compte depuis l\'administration (A9)', () => {
+    cy.intercept('GET', '**/etablissement', { nom: 'IPNET', fuseau: 'Europe/Paris', annee: '2026-2027' });
+    cy.intercept('GET', '**/filieres', []);
+    cy.intercept('GET', '**/signalements', []);
+    cy.intercept('GET', '**/annuaire**', {
+      publicId: 'etudiant-1', nom: 'Diallo', prenom: 'Awa', role: 'ETUDIANT'
+    });
+    cy.intercept('POST', '**/comptes/etudiant-1/anonymisation', { statusCode: 200, body: {} }).as('anonymisation');
+    ouvrir('ADMINISTRATEUR', '/admin');
+    cy.contains('h2', 'Compte').parents('section').contains('label', 'E-mail').find('input').type('aya@ipnet.local');
+    cy.contains('button', 'Anonymiser…').click();
+    cy.contains('L\'anonymisation est définitive');
+    cy.contains('button', 'Confirmer l\'anonymisation').click();
+    cy.wait('@anonymisation');
+    cy.contains('est anonymisé');
   });
 });

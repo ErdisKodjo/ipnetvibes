@@ -110,7 +110,7 @@ describe('parcours Must', () => {
       filiereId: 'filiere-1'
     });
     cy.intercept('GET', /\/api\/v1\/stories$/, []);
-    cy.intercept('GET', /\/api\/v1\/fil\?/, {
+    cy.intercept('GET', /\/api\/v1\/fil\/curseur/, {
       contenu: [{
         publicId: 'publication-1',
         auteurId: 'autre-1',
@@ -118,9 +118,9 @@ describe('parcours Must', () => {
         visibilite: 'ETABLISSEMENT',
         creeLe: '2026-11-20T10:00:00Z'
       }],
-      page: 0,
-      taille: 10,
-      total: 1
+      curseurDate: '2026-11-20T10:00:00Z',
+      curseurId: 'publication-1',
+      suite: false
     });
     cy.intercept('GET', /\/api\/v1\/publications\/publication-1\/medias$/, []);
     cy.intercept('GET', /\/api\/v1\/publications\/publication-1\/sondage$/, { statusCode: 404, body: { message: 'absent' } });

@@ -56,11 +56,14 @@ public class PublicationServiceImpl implements PublicationService {
     private final Clock clock;
     private final CacheLectures cache;
     private final ObjectMapper json;
+    private final MentionService mentions;
+    private final com.ipnet.vibes.service.interfaces.NotificationService notifications;
 
     public PublicationServiceImpl(PublicationRepository publications, ClubRepository clubs, MembreClubRepository membresClub,
                               CommentaireRepository commentaires, ReactionRepository reactions, MediaPublicationRepository medias, Acteur acteur,
                               StockageFichiers stockage, ApplicationEventPublisher events, Clock clock,
-                              CacheLectures cache, ObjectMapper json) {
+                              CacheLectures cache, ObjectMapper json, MentionService mentions,
+                              com.ipnet.vibes.service.interfaces.NotificationService notifications) {
         this.publications = publications;
         this.clubs = clubs;
         this.membresClub = membresClub;
@@ -73,6 +76,8 @@ public class PublicationServiceImpl implements PublicationService {
         this.clock = clock;
         this.cache = cache;
         this.json = json;
+        this.mentions = mentions;
+        this.notifications = notifications;
     }
 
     @Transactional
@@ -92,7 +97,27 @@ public class PublicationServiceImpl implements PublicationService {
                 visibilite == Visibilite.GROUPE ? groupe : null,
                 clock.instant()));
         cache.invalider("fil");
+        // A6 — les membres du cercle mentionnés reçoivent une notification in-app.
+        aviserMentions(publication, auteur);
         return publication;
+    }
+
+    /** A6 — notification in-app des membres mentionnés, cercle par cercle. */
+    private void aviserMentions(Publication publication, Utilisateur auteur) {
+        UUID filiere = publication.getFiliereId();
+        UUID groupe = publication.getGroupeId();
+        List<com.ipnet.vibes.entity.Utilisateur> mentionnes = mentions.resoudre(
+                publication.getContenu(), publication.getVisibilite(), filiere, groupe, auteur.getPublicId());
+        for (com.ipnet.vibes.entity.Utilisateur mentionne : mentionnes) {
+            notifications.aviser(mentionne.getPublicId(), "MENTION",
+                    auteur.getPrenom() + " vous a mentionné",
+                    "Dans une publication : « " + extrait(publication.getContenu()) + " »");
+        }
+    }
+
+    /** A6 — extrait lisible de la publication pour le corps de la notification. */
+    private String extrait(String texte) {
+        return texte.length() <= 80 ? texte : texte.substring(0, 77) + "…";
     }
 
     /**
@@ -115,6 +140,62 @@ public class PublicationServiceImpl implements PublicationService {
         Publication enregistree = publications.save(publication);
         cache.invalider("fil");
         return enregistree;
+    }
+
+    /**
+     * A4 — fil par curseur (keyset) : le couple (creeLe, publicId) du
+     * dernier élément reçu sert de borne strictement exclue. Le tri stable
+     * (creeLe desc, publicId desc) garantit qu'une publication arrivée
+     * pendant la lecture n'est ni sautée ni répétée, contrairement à la
+     * pagination par décalage. Un hashtag éventuel (A6) filtre le résultat
+     * dans les cercles déjà restreints par la requête.
+     */
+    @Transactional(readOnly = true)
+    public List<Publication> filCurseur(Instant curseurDate, UUID curseurId, int taille, String hashtag) {
+        Utilisateur lecteur = acteur.courant();
+        UUID filiere = Acteur.filiere(lecteur);
+        UUID groupe = Acteur.groupe(lecteur);
+        List<Publication> page;
+        if (curseurDate == null || curseurId == null) {
+            page = publications.filPremierePage(
+                    lecteur.getPublicId(),
+                    filiere == null ? NIL : filiere,
+                    groupe == null ? NIL : groupe,
+                    Visibilite.ETABLISSEMENT, Visibilite.FILIERE, Visibilite.GROUPE,
+                    PageRequest.of(0, taille));
+        } else {
+            page = publications.filApres(
+                    lecteur.getPublicId(),
+                    filiere == null ? NIL : filiere,
+                    groupe == null ? NIL : groupe,
+                    Visibilite.ETABLISSEMENT, Visibilite.FILIERE, Visibilite.GROUPE,
+                    curseurDate, curseurId,
+                    PageRequest.of(0, taille));
+        }
+        if (hashtag != null && !hashtag.isBlank()) {
+            String attendu = "#" + hashtag.trim().toLowerCase();
+            page = page.stream()
+                    .filter(p -> containsHashtag(p.getContenu(), attendu))
+                    .toList();
+        }
+        return page;
+    }
+
+    /** A6 — un hashtag est précédé d'un espace ou du début du texte. */
+    private boolean containsHashtag(String texte, String hashtagMinuscule) {
+        String contenu = " " + texte.toLowerCase();
+        int indice = contenu.indexOf(hashtagMinuscule);
+        while (indice >= 0) {
+            char apres = indice + hashtagMinuscule.length() < contenu.length()
+                    ? contenu.charAt(indice + hashtagMinuscule.length())
+                    : ' ';
+            if (apres == ' ' || apres == '.' || apres == ',' || apres == '!' || apres == '?'
+                    || apres == ':' || apres == ';' || apres == ')') {
+                return true;
+            }
+            indice = contenu.indexOf(hashtagMinuscule, indice + 1);
+        }
+        return false;
     }
 
     @Transactional(readOnly = true)

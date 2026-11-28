@@ -112,3 +112,27 @@ img {
 .erreur {
   color: #9b1c1c;
 }
+
+/* A6 — mentions et hashtags cliquables dans les publications */
+.hashtag {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--bleu-royal, #1d4ed8);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.mention {
+  color: var(--rouge, #b91c1c);
+  font-weight: 600;
+}
+
+.filtre-hashtag {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-weight: 600;
+}

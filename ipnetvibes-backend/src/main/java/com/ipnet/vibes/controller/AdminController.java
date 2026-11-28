@@ -67,6 +67,17 @@ public class AdminController {
         comptes.activer(id);
     }
 
+    /**
+     * A9 — anonymisation d'un compte (étudiant diplômé ou parti) :
+     * identité remplacée par « Membre supprimé », contenus personnels
+     * supprimés, notes et audit conservés. Réservée à l'administrateur.
+     */
+    @PostMapping("/comptes/{id}/anonymisation")
+    @PreAuthorize("hasRole('ADMINISTRATEUR')")
+    public void anonymiser(@PathVariable UUID id) {
+        comptes.anonymiser(id);
+    }
+
     @PostMapping("/annonces")
     @PreAuthorize("hasAnyRole('ADMINISTRATEUR','ADMINISTRATIF')")
     public AnnonceResponse publier(@Valid @RequestBody AnnonceRequest request) {

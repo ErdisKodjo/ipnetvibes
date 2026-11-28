@@ -36,6 +36,15 @@ public class StockageDisque implements StockageFichiers {
     }
 
     @Override
+    public void supprimer(String cle) {
+        try {
+            Files.deleteIfExists(resoudre(cle));
+        } catch (IOException exception) {
+            throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "STOCKAGE", "Le fichier n'a pas pu être supprimé");
+        }
+    }
+
+    @Override
     public String deposer(String dossier, String nom, byte[] contenu) {
         String propre = nom.replaceAll("[^a-zA-Z0-9._-]", "_");
         String cle = dossier + "/" + UUID.randomUUID() + "-" + propre;

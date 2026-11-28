@@ -72,6 +72,8 @@ export class AdminComponent {
     filiereId: ['']
   });
   readonly jeton = signal('');
+  /** A9 — la confirmation d'anonymisation est affichée. */
+  readonly anonymisationPrete = signal(false);
 
   constructor() {
     if (!this.staff) {
@@ -166,6 +168,37 @@ export class AdminComponent {
 
   activer(): void {
     this.agirCompte(false);
+  }
+
+  /** A9 — afficher la confirmation d'anonymisation du compte ciblé. */
+  confirmerAnonymisation(): void {
+    if (this.compte.invalid) {
+      this.compte.markAllAsTouched();
+      return;
+    }
+    this.anonymisationPrete.set(true);
+    this.message.set('');
+    this.erreur.set('');
+  }
+
+  /** A9 — anonymiser définitivement le compte ciblé (identité et contenus personnels). */
+  anonymiser(): void {
+    if (this.compte.invalid) {
+      this.compte.markAllAsTouched();
+      return;
+    }
+    this.messagerie.chercher(this.compte.getRawValue().email).subscribe({
+      next: personne => {
+        this.admin.anonymiser(personne.publicId).subscribe({
+          next: () => {
+            this.anonymisationPrete.set(false);
+            this.message.set(`${personne.prenom} ${personne.nom} est anonymisé : « Membre supprimé ».`);
+          },
+          error: erreur => this.erreur.set(messageApi(erreur))
+        });
+      },
+      error: erreur => this.erreur.set(messageApi(erreur))
+    });
   }
 
   prendre(signalement: Signalement): void {

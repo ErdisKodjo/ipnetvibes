@@ -27,8 +27,13 @@ export class FilComponent {
   readonly apercus = signal<Record<string, string>>({});
   readonly ouvert = signal<string | null>(null);
   readonly repondA = signal<string | null>(null);
-  readonly page = signal(0);
-  readonly total = signal(0);
+  /** A4 — curseur du fil : couple (date, identifiant) du dernier élément reçu. */
+  readonly curseurDate = signal<string | null>(null);
+  readonly curseurId = signal<string | null>(null);
+  /** A4 — le serveur signale qu'une page suivante existe. */
+  readonly suiteDisponible = signal(false);
+  /** A6 — hashtag filtrant le fil, vide quand aucun filtre n'est actif. */
+  readonly hashtag = signal('');
   readonly moi = signal('');
   readonly erreur = signal('');
   readonly message = signal('');
@@ -67,7 +72,7 @@ export class FilComponent {
     destruction.onDestroy(() => this.liberer());
     this.session.profil().subscribe({ next: profil => this.moi.set(profil.publicId) });
     this.chargerStories();
-    this.charger(0);
+    this.charger();
   }
 
   publierStory(): void {
@@ -107,7 +112,10 @@ export class FilComponent {
         const suite = () => {
           this.form.reset({ texte: '', visibilite: 'ETABLISSEMENT', avecSondage: false, question: '', option1: '', option2: '', cloture: '' });
           this.fichier = null;
-          this.charger(0);
+          this.publications.set([]);
+          this.curseurDate.set(null);
+          this.curseurId.set(null);
+          this.charger();
         };
         const joindre = () => {
           if (!fichier) {
@@ -142,7 +150,12 @@ export class FilComponent {
       return;
     }
     this.social.joindre(publication.publicId, fichier).subscribe({
-      next: () => this.charger(0),
+      next: () => {
+        this.publications.set([]);
+        this.curseurDate.set(null);
+        this.curseurId.set(null);
+        this.charger();
+      },
       error: erreur => this.erreur.set(messageApi(erreur))
     });
   }
@@ -229,7 +242,10 @@ export class FilComponent {
         this.editee.set(null);
         this.message.set('Publication corrigée.');
         this.erreur.set('');
-        this.charger(this.page());
+        this.publications.set([]);
+        this.curseurDate.set(null);
+        this.curseurId.set(null);
+        this.charger();
       },
       error: erreur => this.erreur.set(messageApi(erreur))
     });
@@ -270,11 +286,33 @@ export class FilComponent {
     });
   }
 
-  suite(): void {
-    if (this.chargement || (this.page() + 1) * 10 >= this.total()) {
+  /** A6 — filtrer le fil par un hashtag cliqué dans une publication. */
+  filtrerHashtag(hashtag: string): void {
+    this.hashtag.set(hashtag);
+    this.publications.set([]);
+    this.curseurDate.set(null);
+    this.curseurId.set(null);
+    this.charger();
+  }
+
+  /** A6 — retirer le filtre hashtag et recharger le fil complet. */
+  retirerHashtag(): void {
+    if (!this.hashtag()) {
       return;
     }
-    this.charger(this.page() + 1);
+    this.hashtag.set('');
+    this.publications.set([]);
+    this.curseurDate.set(null);
+    this.curseurId.set(null);
+    this.charger();
+  }
+
+  suite(): void {
+    // A4 — le drapeau « suite » du serveur décide, plus de comptage de page.
+    if (this.chargement || !this.suiteDisponible()) {
+      return;
+    }
+    this.charger();
   }
 
   voter(publication: Publication, optionId: string): void {
@@ -291,10 +329,16 @@ export class FilComponent {
     });
   }
 
-  private charger(page: number): void {
+  private charger(): void {
+    // A4 — pagination par curseur (keyset) : le couple (date, id) du
+    // dernier élément reçu borne la requête suivante ; rien n'est sauté
+    // ni répété quand de nouvelles publications arrivent.
     this.chargement = true;
     this.erreur.set('');
-    this.social.fil(page).pipe(
+    const curseurDate = this.curseurDate();
+    const curseurId = this.curseurId();
+    const premiere = this.publications().length === 0;
+    this.social.filCurseur(premiere ? null : curseurDate, premiere ? null : curseurId, 10, this.hashtag() || undefined).pipe(
       switchMap(resultat => {
         if (resultat.contenu.length === 0) {
           return of({ resultat, groupes: [] as { id: string; liste: Media[]; sondage: Sondage | null }[] });
@@ -308,21 +352,22 @@ export class FilComponent {
       })
     ).subscribe({
       next: ({ resultat, groupes }) => {
-        this.page.set(resultat.page);
-        this.total.set(resultat.total);
-        this.publications.update(actuel => page === 0 ? resultat.contenu : [...actuel, ...resultat.contenu]);
-        if (page === 0) {
+        this.suiteDisponible.set(resultat.suite);
+        this.curseurDate.set(resultat.curseurDate);
+        this.curseurId.set(resultat.curseurId);
+        this.publications.update(actuel => premiere ? resultat.contenu : [...actuel, ...resultat.contenu]);
+        if (premiere) {
           this.liberer();
         }
         this.medias.update(actuel => {
-          const suivant = page === 0 ? {} : { ...actuel };
+          const suivant = premiere ? {} : { ...actuel };
           groupes.forEach(groupe => {
             suivant[groupe.id] = groupe.liste;
           });
           return suivant;
         });
         this.sondages.update(actuel => {
-          const suivant = page === 0 ? {} : { ...actuel };
+          const suivant = premiere ? {} : { ...actuel };
           groupes.forEach(groupe => {
             if (groupe.sondage) {
               suivant[groupe.id] = groupe.sondage;

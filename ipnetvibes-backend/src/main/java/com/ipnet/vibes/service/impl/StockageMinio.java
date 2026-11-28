@@ -18,6 +18,7 @@ import software.amazon.awssdk.services.s3.model.CreateBucketRequest;
 import software.amazon.awssdk.services.s3.model.GetObjectRequest;
 import software.amazon.awssdk.services.s3.model.HeadBucketRequest;
 import software.amazon.awssdk.services.s3.model.NoSuchBucketException;
+import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 import software.amazon.awssdk.services.s3.model.S3Exception;
 import software.amazon.awssdk.services.s3.presigner.S3Presigner;
@@ -56,6 +57,15 @@ public class StockageMinio implements StockageFichiers {
                 .serviceConfiguration(style)
                 .build();
         preparerBucket();
+    }
+
+    @Override
+    public void supprimer(String cle) {
+        try {
+            client.deleteObject(DeleteObjectRequest.builder().bucket(bucket).key(cle).build());
+        } catch (S3Exception exception) {
+            throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "STOCKAGE", "Le fichier n'a pas pu être supprimé");
+        }
     }
 
     @Override

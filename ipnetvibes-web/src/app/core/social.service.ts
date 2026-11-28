@@ -46,6 +46,14 @@ export interface PageFil {
   total: number;
 }
 
+/** A4 — réponse du fil par curseur : contenu + curseur suivant + drapeau suite. */
+export interface PageFilCurseur {
+  contenu: Publication[];
+  curseurDate: string | null;
+  curseurId: string | null;
+  suite: boolean;
+}
+
 export interface Commentaire {
   publicId: string;
   auteurId: string;
@@ -126,6 +134,23 @@ export class SocialService {
 
   fil(page: number, size = 10): Observable<PageFil> {
     return this.http.get<PageFil>(`${environment.apiUrl}/fil`, { params: { page, size } });
+  }
+
+  /**
+   * A4 — fil paginé par curseur (keyset) : le couple (date, identifiant)
+   * du dernier élément reçu sert de borne ; aucune publication n'est
+   * sautée ou répétée quand le fil s'anime. Un hashtag (A6) filtre.
+   */
+  filCurseur(curseurDate: string | null, curseurId: string | null, taille = 10, hashtag?: string): Observable<PageFilCurseur> {
+    const params: Record<string, string> = { taille: String(taille) };
+    if (curseurDate && curseurId) {
+      params['curseurDate'] = curseurDate;
+      params['curseurId'] = curseurId;
+    }
+    if (hashtag) {
+      params['hashtag'] = hashtag;
+    }
+    return this.http.get<PageFilCurseur>(`${environment.apiUrl}/fil/curseur`, { params });
   }
 
   publier(texte: string, visibilite: string): Observable<Publication> {
