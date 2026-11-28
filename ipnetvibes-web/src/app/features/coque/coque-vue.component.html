@@ -1,6 +1,11 @@
 <header class="barre">
   <strong>IPNETVIBES</strong>
   <span>{{ nom() }} · {{ annee() }}</span>
+  <!-- A2 — recherche globale : mène à /recherche?q=... -->
+  <form (submit)="$event.preventDefault(); chercher()" class="recherche-globale" role="search">
+    <input type="search" [(ngModel)]="terme" name="terme"
+           placeholder="Rechercher (publication, club, événement, forum)" aria-label="Rechercher sur le campus">
+  </form>
   <nav>
     <a routerLink="/accueil" routerLinkActive="actif">Accueil</a>
     @if (!parent()) {

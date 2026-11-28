@@ -1,6 +1,6 @@
 import { DateCampusPipe } from '../../core/date-campus.pipe';
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Audit, Filiere, RapportImport, Signalement } from '../../core/admin.service';
 import { BoutonComponent } from '../../shared/ui/bouton.component';
 
@@ -8,7 +8,9 @@ import { BoutonComponent } from '../../shared/ui/bouton.component';
   selector: 'app-admin-vue',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [ReactiveFormsModule, DateCampusPipe, BoutonComponent],
+  // FormsModule : le formulaire d'import n'a pas de formGroup, il lui faut
+  // NgForm pour que (ngSubmit) fonctionne.
+  imports: [ReactiveFormsModule, FormsModule, DateCampusPipe, BoutonComponent],
   templateUrl: './admin-vue.component.html',
   styleUrl: './admin.css'
 })

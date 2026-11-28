@@ -76,6 +76,10 @@ export const routes: Routes = [
         loadComponent: () => import('./features/annuaire/annuaire.component').then(module => module.AnnuaireComponent)
       },
       {
+        path: 'recherche',
+        loadComponent: () => import('./features/recherche/recherche.component').then(module => module.RechercheComponent)
+      },
+      {
         path: 'admin',
         canActivate: [administration],
         loadComponent: () => import('./features/admin/admin.component').then(module => module.AdminComponent)

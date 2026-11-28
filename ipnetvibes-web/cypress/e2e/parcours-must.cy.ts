@@ -54,9 +54,9 @@ describe('parcours Must', () => {
   });
 
   it('dépose un devoir', () => {
-    cy.intercept('GET', /\/cours\/cours-1$/, cours);
-    cy.intercept('GET', /\/cours\/cours-1\/devoirs$/, [devoir]);
-    cy.intercept('GET', /\/cours\/cours-1\/moyenne$/, { moyenne: null });
+    cy.intercept('GET', /\/api\/v1\/cours\/cours-1$/, cours);
+    cy.intercept('GET', /\/api\/v1\/cours\/cours-1\/devoirs$/, [devoir]);
+    cy.intercept('GET', /\/api\/v1\/cours\/cours-1\/moyenne$/, { moyenne: null });
     cy.intercept('POST', '**/devoirs/devoir-1/rendus', { statut: 'RENDU' }).as('depot');
     ouvrir('ETUDIANT', '/cours/cours-1');
     cy.contains('TP routage').parents('li').find('input[type="file"]').selectFile({
@@ -69,8 +69,8 @@ describe('parcours Must', () => {
   });
 
   it('publie une note', () => {
-    cy.intercept('GET', /\/cours\/cours-1$/, cours);
-    cy.intercept('GET', /\/annuaire\?email=ada%40ipnet.local$/, {
+    cy.intercept('GET', /\/api\/v1\/cours\/cours-1$/, cours);
+    cy.intercept('GET', /\/api\/v1\/annuaire\?email=ada%40ipnet.local$/, {
       publicId: 'etudiant-1',
       nom: 'Lovelace',
       prenom: 'Ada',
@@ -109,8 +109,8 @@ describe('parcours Must', () => {
       role: 'ETUDIANT',
       filiereId: 'filiere-1'
     });
-    cy.intercept('GET', /\/stories$/, []);
-    cy.intercept('GET', /\/fil\?/, {
+    cy.intercept('GET', /\/api\/v1\/stories$/, []);
+    cy.intercept('GET', /\/api\/v1\/fil\?/, {
       contenu: [{
         publicId: 'publication-1',
         auteurId: 'autre-1',
@@ -122,8 +122,8 @@ describe('parcours Must', () => {
       taille: 10,
       total: 1
     });
-    cy.intercept('GET', /\/publications\/publication-1\/medias$/, []);
-    cy.intercept('GET', /\/publications\/publication-1\/sondage$/, { statusCode: 404, body: { message: 'absent' } });
+    cy.intercept('GET', /\/api\/v1\/publications\/publication-1\/medias$/, []);
+    cy.intercept('GET', /\/api\/v1\/publications\/publication-1\/sondage$/, { statusCode: 404, body: { message: 'absent' } });
     cy.intercept('POST', '**/signalements', { statusCode: 200, body: {} }).as('signalement');
     ouvrir('ETUDIANT', '/fil');
     cy.contains('Annonce du club').parents('li').contains('button', 'Signaler').click();

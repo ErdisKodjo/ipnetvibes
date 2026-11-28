@@ -12,7 +12,7 @@ import org.springframework.data.repository.query.Param;
 import java.util.List;
 import java.util.UUID;
 
-public interface PublicationRepository extends IdentifieRepository<Publication> {
+public interface PublicationRepository extends IdentifieRepository<Publication>, RecherchePublicationRepository {
 
     @Query("""
             select p from Publication p

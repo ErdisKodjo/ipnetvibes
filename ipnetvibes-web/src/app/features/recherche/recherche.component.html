@@ -1,0 +1,13 @@
+<app-recherche-vue
+  [terme]="terme()"
+  [enCours]="enCours()"
+  [resultat]="resultat()"
+  [erreur]="erreur()"
+/>
+<form (submit)="$event.preventDefault(); saisir(terme())" class="composer" role="search">
+  <label>
+    Rechercher sur le campus
+    <input type="search" [value]="terme()" (input)="saisir($any($event.target).value)"
+           placeholder="Publication, club, événement, question de forum…">
+  </label>
+</form>

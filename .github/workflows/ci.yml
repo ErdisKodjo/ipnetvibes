@@ -56,8 +56,16 @@ jobs:
       - name: Build de production
         run: npx ng build --configuration=production
 
-      - name: Tests unitaires (Karma headless)
+      - name: Tests unitaires (Karma headless, seuil de couverture A16)
         run: npm test -- --watch=false --browsers=ChromiumHeadless
+
+      - name: Remontée du rapport de couverture web
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapport-couverture-web
+          path: ipnetvibes-web/coverage
+          if-no-files-found: ignore
 
       - name: Audit accessibilité (axe + Lighthouse)
         run: |

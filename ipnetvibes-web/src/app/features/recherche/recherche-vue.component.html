@@ -1,0 +1,64 @@
+<h1>Recherche</h1>
+@if (erreur()) {
+  <p class="erreur" role="alert">{{ erreur() }}</p>
+}
+@if (resultat(); as r) {
+  @if (r.publications.length === 0 && r.clubs.length === 0 && r.evenements.length === 0 && r.forum.length === 0) {
+    <p>Aucun résultat pour « {{ terme() }} ».</p>
+  }
+  @if (r.publications.length > 0) {
+    <h2>Publications</h2>
+    <ul class="cartes">
+      @for (publication of r.publications; track publication.publicId) {
+        <li>
+          <p>{{ publication.texte }}</p>
+          <span>{{ publication.visibilite }}</span>
+        </li>
+      }
+    </ul>
+  }
+  @if (r.clubs.length > 0) {
+    <h2>Clubs</h2>
+    <ul class="cartes">
+      @for (club of r.clubs; track club.publicId) {
+        <li>
+          <strong>{{ club.nom }}</strong>
+          <span>{{ club.membre ? 'Vous êtes membre' : 'Club ouvert' }}</span>
+          <div class="actions">
+            <a routerLink="/clubs">Voir les clubs</a>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+  @if (r.evenements.length > 0) {
+    <h2>Événements</h2>
+    <ul class="cartes">
+      @for (evenement of r.evenements; track evenement.publicId) {
+        <li>
+          <strong>{{ evenement.titre }}</strong>
+          <span>{{ evenement.lieu }} · {{ evenement.debut | dateCampus:'dd/MM/yyyy HH:mm' }}</span>
+          <div class="actions">
+            <a routerLink="/evenements">S'inscrire</a>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+  @if (r.forum.length > 0) {
+    <h2>Forum</h2>
+    <ul class="cartes">
+      @for (question of r.forum; track question.publicId) {
+        <li>
+          <strong>{{ question.titre }}</strong>
+          <p>{{ question.texte }}</p>
+          <div class="actions">
+            <a [routerLink]="['/cours', question.coursId]">Ouvrir le cours</a>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+} @else if (enCours()) {
+  <p>Recherche en cours…</p>
+}
